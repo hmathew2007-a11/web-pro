@@ -1,0 +1,1719 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BIS Compliance Copilot</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0d14;
+  --bg2: #0f1320;
+  --bg3: #141929;
+  --surface: #1a2035;
+  --surface2: #202640;
+  --border: rgba(99,120,210,0.18);
+  --border2: rgba(99,120,210,0.35);
+  --accent: #4f7cff;
+  --accent2: #7c5cfc;
+  --accent3: #00d4aa;
+  --text: #e8eaf6;
+  --text2: #9aa3c2;
+  --text3: #5c6584;
+  --danger: #ff4d6d;
+  --warn: #ffb347;
+  --success: #00d4aa;
+  --gold: #ffd166;
+  --font-head: 'Syne', sans-serif;
+  --font-body: 'DM Sans', sans-serif;
+  --r: 14px;
+  --r2: 20px;
+  --r3: 28px;
+  --shadow: 0 8px 32px rgba(0,0,0,0.4);
+  --glow: 0 0 40px rgba(79,124,255,0.15);
+}
+[data-theme="light"] {
+  --bg: #f0f2fc;
+  --bg2: #e8ebf8;
+  --bg3: #f5f6fe;
+  --surface: #ffffff;
+  --surface2: #f0f3ff;
+  --border: rgba(79,124,255,0.15);
+  --border2: rgba(79,124,255,0.3);
+  --text: #1a1f3c;
+  --text2: #4a5280;
+  --text3: #8890b0;
+  --shadow: 0 8px 32px rgba(79,124,255,0.08);
+  --glow: 0 0 40px rgba(79,124,255,0.06);
+}
+*{box-sizing:border-box;margin:0;padding:0;transition:background 0.3s,color 0.3s,border-color 0.3s}
+body{background:var(--bg);color:var(--text);font-family:var(--font-body);min-height:100vh;overflow-x:hidden}
+h1,h2,h3,h4,h5{font-family:var(--font-head)}
+.page{display:none;min-height:100vh;animation:fadeIn 0.4s ease}
+.page.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes slideIn{from{opacity:0;transform:translateX(-20px)}to{opacity:1;transform:translateX(0)}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.5}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes shimmer{0%{background-position:-200% 0}100%{background-position:200% 0}}
+@keyframes glow-pulse{0%,100%{box-shadow:0 0 20px rgba(79,124,255,0.3)}50%{box-shadow:0 0 40px rgba(79,124,255,0.6)}}
+
+/* ─── AUTH PAGES ─── */
+#auth-page{background:var(--bg);min-height:100vh;display:none}
+#auth-page.active{display:flex}
+.auth-left{flex:1;background:linear-gradient(135deg,var(--bg2) 0%,var(--bg3) 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:3rem;position:relative;overflow:hidden;border-right:1px solid var(--border)}
+.auth-left::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 30% 50%,rgba(79,124,255,0.12) 0%,transparent 70%)}
+.auth-logo-big{font-family:var(--font-head);font-size:2.2rem;font-weight:800;background:linear-gradient(135deg,var(--accent),var(--accent2),var(--accent3));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:0.5rem}
+.auth-tagline{color:var(--text2);font-size:1rem;margin-bottom:3rem;text-align:center}
+.auth-feature{display:flex;align-items:center;gap:0.75rem;margin-bottom:1.2rem;color:var(--text2);font-size:0.9rem}
+.auth-feature .icon{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,rgba(79,124,255,0.2),rgba(124,92,252,0.2));border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0}
+.auth-stat-row{display:flex;gap:2rem;margin-top:2rem}
+.auth-stat{text-align:center}
+.auth-stat .num{font-family:var(--font-head);font-size:1.8rem;font-weight:700;background:linear-gradient(135deg,var(--accent),var(--accent3));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.auth-stat .lbl{color:var(--text3);font-size:0.75rem}
+.auth-right{width:480px;display:flex;align-items:center;justify-content:center;padding:2rem}
+.auth-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r3);padding:2.5rem;width:100%;box-shadow:var(--shadow)}
+.auth-title{font-size:1.6rem;font-weight:700;margin-bottom:0.3rem}
+.auth-sub{color:var(--text2);font-size:0.875rem;margin-bottom:2rem}
+.tab-row{display:flex;gap:0.5rem;background:var(--bg2);border-radius:var(--r);padding:4px;margin-bottom:1.5rem}
+.tab-btn{flex:1;padding:0.5rem;border:none;background:transparent;color:var(--text2);border-radius:10px;cursor:pointer;font-family:var(--font-body);font-size:0.85rem;font-weight:500;transition:all 0.2s}
+.tab-btn.active{background:var(--accent);color:#fff;box-shadow:0 4px 12px rgba(79,124,255,0.4)}
+.form-group{margin-bottom:1.2rem}
+.form-group label{display:block;font-size:0.8rem;font-weight:600;color:var(--text2);margin-bottom:0.4rem;letter-spacing:0.05em;text-transform:uppercase}
+.form-control{width:100%;background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:0.75rem 1rem;color:var(--text);font-family:var(--font-body);font-size:0.9rem;outline:none;transition:all 0.2s}
+.form-control:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(79,124,255,0.1)}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.otp-row{display:flex;gap:0.5rem}
+.otp-row .form-control{text-align:center;font-size:1.2rem;font-weight:700;padding:0.75rem 0.5rem}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:0.5rem;padding:0.8rem 1.5rem;border:none;border-radius:var(--r);cursor:pointer;font-family:var(--font-head);font-weight:600;font-size:0.9rem;transition:all 0.2s}
+.btn-primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;box-shadow:0 4px 20px rgba(79,124,255,0.4);width:100%}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 8px 28px rgba(79,124,255,0.5)}
+.btn-outline{background:transparent;border:1px solid var(--border2);color:var(--text);padding:0.6rem 1.2rem}
+.btn-outline:hover{background:var(--surface2)}
+.btn-sm{padding:0.5rem 1rem;font-size:0.8rem}
+.btn-danger{background:linear-gradient(135deg,#ff4d6d,#c0213d);color:#fff}
+.auth-divider{text-align:center;color:var(--text3);font-size:0.8rem;margin:1rem 0;position:relative}
+.auth-divider::before,.auth-divider::after{content:'';position:absolute;top:50%;width:42%;height:1px;background:var(--border)}
+.auth-divider::before{left:0}
+.auth-divider::after{right:0}
+.auth-link{color:var(--accent);cursor:pointer;text-decoration:none;font-weight:500}
+.auth-link:hover{text-decoration:underline}
+.otp-timer{font-size:0.8rem;color:var(--text2);text-align:right;margin-top:0.3rem}
+.phone-prefix{display:flex;align-items:center;gap:0;flex:1}
+.phone-prefix-label{background:var(--bg3);border:1px solid var(--border);border-right:none;border-radius:var(--r) 0 0 var(--r);padding:0.75rem 0.75rem;color:var(--text2);font-size:0.85rem;white-space:nowrap}
+.phone-prefix .form-control{border-radius:0 var(--r) var(--r) 0;border-left:none}
+.strength-bar{height:4px;border-radius:2px;background:var(--bg3);margin-top:0.4rem;overflow:hidden}
+.strength-fill{height:100%;border-radius:2px;transition:all 0.3s}
+.error-msg{color:var(--danger);font-size:0.78rem;margin-top:0.3rem}
+.success-msg{color:var(--success);font-size:0.78rem;margin-top:0.3rem}
+
+/* ─── MAIN APP ─── */
+#app-page{display:none;min-height:100vh}
+#app-page.active{display:flex;flex-direction:column}
+.navbar{background:var(--surface);border-bottom:1px solid var(--border);padding:0 2rem;height:64px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;backdrop-filter:blur(12px)}
+.nav-logo{font-family:var(--font-head);font-size:1.3rem;font-weight:800;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;cursor:pointer}
+.nav-links{display:flex;gap:0.25rem}
+.nav-link{padding:0.5rem 0.9rem;border-radius:10px;color:var(--text2);font-size:0.85rem;font-weight:500;cursor:pointer;transition:all 0.2s;border:none;background:transparent;font-family:var(--font-body)}
+.nav-link:hover,.nav-link.active{background:rgba(79,124,255,0.12);color:var(--accent)}
+.nav-actions{display:flex;align-items:center;gap:0.75rem}
+.nav-avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.85rem;color:#fff;cursor:pointer;position:relative}
+.notif-dot{position:absolute;top:-2px;right:-2px;width:10px;height:10px;background:var(--danger);border-radius:50%;border:2px solid var(--surface)}
+.theme-toggle{background:var(--bg2);border:1px solid var(--border);border-radius:8px;width:36px;height:36px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:1rem}
+
+/* ─── MAIN CONTENT ─── */
+.app-body{flex:1;display:flex}
+.sidebar{width:240px;background:var(--surface);border-right:1px solid var(--border);padding:1.5rem 0;display:flex;flex-direction:column;flex-shrink:0}
+.sidebar-section{padding:0 1rem;margin-bottom:1.5rem}
+.sidebar-label{font-size:0.7rem;font-weight:700;color:var(--text3);letter-spacing:0.1em;text-transform:uppercase;padding:0 0.5rem;margin-bottom:0.5rem}
+.sidebar-item{display:flex;align-items:center;gap:0.65rem;padding:0.6rem 0.75rem;border-radius:10px;cursor:pointer;color:var(--text2);font-size:0.87rem;font-weight:500;transition:all 0.2s;border:none;background:transparent;width:100%;text-align:left;font-family:var(--font-body)}
+.sidebar-item:hover{background:rgba(79,124,255,0.08);color:var(--text)}
+.sidebar-item.active{background:rgba(79,124,255,0.15);color:var(--accent);font-weight:600}
+.sidebar-item .si-icon{font-size:1rem;width:20px;text-align:center}
+.sidebar-item .si-badge{margin-left:auto;background:var(--accent);color:#fff;font-size:0.65rem;font-weight:700;border-radius:10px;padding:1px 6px}
+.main-content{flex:1;padding:2rem;overflow-y:auto;max-width:calc(100vw - 240px)}
+
+/* ─── DASHBOARD VIEW ─── */
+.view{display:none}
+.view.active{display:block;animation:fadeIn 0.3s ease}
+.dashboard-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:2rem}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r2);padding:1.25rem;position:relative;overflow:hidden}
+.stat-card::before{content:'';position:absolute;top:0;right:0;width:80px;height:80px;border-radius:50%;opacity:0.08;transform:translate(30%,-30%)}
+.stat-card.blue::before{background:var(--accent)}
+.stat-card.purple::before{background:var(--accent2)}
+.stat-card.teal::before{background:var(--accent3)}
+.stat-card.gold::before{background:var(--gold)}
+.stat-num{font-family:var(--font-head);font-size:2rem;font-weight:800;margin:0.5rem 0}
+.stat-label{font-size:0.8rem;color:var(--text2)}
+.stat-delta{font-size:0.75rem;margin-top:0.3rem}
+.stat-delta.up{color:var(--success)}
+.stat-delta.down{color:var(--danger)}
+.stat-icon{font-size:1.5rem;margin-bottom:0.25rem}
+
+/* ─── SEARCH VIEW ─── */
+.search-hero{text-align:center;padding:2rem 0 1.5rem;position:relative}
+.search-hero h1{font-size:2.4rem;font-weight:800;background:linear-gradient(135deg,var(--text),var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:0.5rem}
+.search-hero p{color:var(--text2);font-size:0.95rem}
+.search-box{position:relative;max-width:760px;margin:1.5rem auto}
+.search-input{width:100%;background:var(--surface);border:2px solid var(--border);border-radius:var(--r3);padding:1.1rem 1.5rem 1.1rem 3.5rem;color:var(--text);font-size:1rem;font-family:var(--font-body);outline:none;transition:all 0.3s;box-shadow:var(--glow)}
+.search-input:focus{border-color:var(--accent);box-shadow:0 0 0 4px rgba(79,124,255,0.12),var(--glow)}
+.search-icon{position:absolute;left:1.1rem;top:50%;transform:translateY(-50%);font-size:1.2rem;color:var(--text3)}
+.search-actions{position:absolute;right:0.75rem;top:50%;transform:translateY(-50%);display:flex;gap:0.4rem;align-items:center}
+.search-actions .btn{padding:0.5rem 0.9rem;border-radius:12px;font-size:0.8rem}
+.search-suggestions{display:flex;flex-wrap:wrap;gap:0.5rem;justify-content:center;margin-top:0.75rem}
+.suggestion-chip{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:0.35rem 0.85rem;font-size:0.8rem;color:var(--text2);cursor:pointer;transition:all 0.2s}
+.suggestion-chip:hover{background:rgba(79,124,255,0.1);border-color:var(--accent);color:var(--accent)}
+.results-grid{display:grid;gap:1.25rem;margin-top:1.5rem}
+.result-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r2);padding:1.5rem;position:relative;overflow:hidden;transition:all 0.3s}
+.result-card:hover{border-color:var(--accent);box-shadow:0 8px 32px rgba(79,124,255,0.12)}
+.result-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+.result-card.rank-1::before{background:linear-gradient(90deg,var(--gold),#ff9500)}
+.result-card.rank-2::before{background:linear-gradient(90deg,var(--text2),var(--text3))}
+.result-card.rank-3::before{background:linear-gradient(90deg,#cd7f32,#8b4513)}
+.result-header{display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;margin-bottom:1rem}
+.result-title{font-family:var(--font-head);font-size:1.1rem;font-weight:700}
+.result-code{font-size:0.8rem;color:var(--accent);font-weight:600;margin-top:0.15rem}
+.confidence-badge{display:flex;flex-direction:column;align-items:flex-end;flex-shrink:0}
+.confidence-score{font-family:var(--font-head);font-size:1.5rem;font-weight:800;line-height:1}
+.confidence-label{font-size:0.7rem;color:var(--text3);margin-top:0.1rem}
+.status-pills{display:flex;flex-wrap:wrap;gap:0.4rem;margin-bottom:0.9rem}
+.pill{padding:0.25rem 0.7rem;border-radius:20px;font-size:0.72rem;font-weight:600}
+.pill-mandatory{background:rgba(255,77,109,0.15);color:#ff6b85;border:1px solid rgba(255,77,109,0.3)}
+.pill-optional{background:rgba(0,212,170,0.12);color:var(--success);border:1px solid rgba(0,212,170,0.3)}
+.pill-uncertain{background:rgba(255,179,71,0.15);color:var(--warn);border:1px solid rgba(255,179,71,0.3)}
+.result-desc{color:var(--text2);font-size:0.88rem;line-height:1.6;margin-bottom:1rem}
+.result-actions{display:flex;gap:0.5rem;flex-wrap:wrap}
+.result-actions .btn{padding:0.4rem 0.85rem;font-size:0.78rem;border-radius:10px;gap:0.35rem}
+.roadmap-panel{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:1rem;margin-top:1rem;display:none}
+.roadmap-panel.open{display:block;animation:fadeIn 0.3s ease}
+.roadmap-step{display:flex;gap:0.75rem;margin-bottom:0.85rem;align-items:flex-start}
+.step-num{width:24px;height:24px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-size:0.7rem;font-weight:700;color:#fff;flex-shrink:0;margin-top:0.1rem}
+.step-content .step-title{font-size:0.85rem;font-weight:600;margin-bottom:0.15rem}
+.step-content .step-desc{font-size:0.78rem;color:var(--text2);line-height:1.4}
+.risk-indicator{display:flex;align-items:center;gap:0.5rem;padding:0.6rem 0.9rem;border-radius:var(--r);margin-top:0.75rem}
+.risk-indicator.low{background:rgba(0,212,170,0.08);border:1px solid rgba(0,212,170,0.25)}
+.risk-indicator.medium{background:rgba(255,179,71,0.08);border:1px solid rgba(255,179,71,0.25)}
+.risk-indicator.high{background:rgba(255,77,109,0.08);border:1px solid rgba(255,77,109,0.25)}
+.risk-dot{width:8px;height:8px;border-radius:50%}
+.low .risk-dot{background:var(--success)}
+.medium .risk-dot{background:var(--warn)}
+.high .risk-dot{background:var(--danger)}
+.related-standards{display:flex;flex-wrap:wrap;gap:0.4rem;margin-top:0.75rem}
+.related-chip{background:rgba(79,124,255,0.08);border:1px solid rgba(79,124,255,0.2);border-radius:8px;padding:0.2rem 0.55rem;font-size:0.72rem;color:var(--accent)}
+
+/* ─── HISTORY ─── */
+.history-list{display:grid;gap:0.75rem}
+.history-item{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:1rem 1.25rem;display:flex;align-items:center;gap:1rem;cursor:pointer;transition:all 0.2s}
+.history-item:hover{border-color:var(--accent);background:var(--surface2)}
+.history-item .h-icon{font-size:1.2rem;width:36px;height:36px;background:var(--bg2);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.history-item .h-query{font-weight:600;font-size:0.9rem}
+.history-item .h-meta{font-size:0.77rem;color:var(--text3);margin-top:0.15rem}
+.history-item .h-time{margin-left:auto;font-size:0.75rem;color:var(--text3);white-space:nowrap}
+
+/* ─── CHATBOT ─── */
+.chat-container{display:flex;flex-direction:column;height:calc(100vh - 170px);background:var(--surface);border:1px solid var(--border);border-radius:var(--r2);overflow:hidden}
+.chat-messages{flex:1;overflow-y:auto;padding:1.5rem;display:flex;flex-direction:column;gap:1rem}
+.chat-msg{display:flex;gap:0.75rem;max-width:82%;animation:slideIn 0.3s ease}
+.chat-msg.user{align-self:flex-end;flex-direction:row-reverse}
+.chat-bubble{padding:0.85rem 1.1rem;border-radius:var(--r2);font-size:0.88rem;line-height:1.6}
+.chat-msg.bot .chat-bubble{background:var(--bg2);border:1px solid var(--border);border-radius:4px var(--r2) var(--r2) var(--r2)}
+.chat-msg.user .chat-bubble{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border-radius:var(--r2) 4px var(--r2) var(--r2)}
+.chat-avatar{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.9rem;flex-shrink:0;background:linear-gradient(135deg,var(--accent3),var(--accent));color:#fff;font-weight:700;font-size:0.75rem}
+.chat-input-row{border-top:1px solid var(--border);padding:1rem 1.25rem;display:flex;gap:0.75rem}
+.chat-input{flex:1;background:var(--bg2);border:1px solid var(--border);border-radius:20px;padding:0.65rem 1rem;color:var(--text);font-family:var(--font-body);font-size:0.88rem;outline:none;resize:none}
+.chat-input:focus{border-color:var(--accent)}
+.chat-send{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:1rem;color:#fff;flex-shrink:0;transition:all 0.2s}
+.chat-send:hover{transform:scale(1.05)}
+.typing-indicator{display:flex;gap:4px;align-items:center;padding:0.5rem}
+.typing-dot{width:6px;height:6px;border-radius:50%;background:var(--text3);animation:pulse 1s ease infinite}
+.typing-dot:nth-child(2){animation-delay:0.2s}
+.typing-dot:nth-child(3){animation-delay:0.4s}
+
+/* ─── ADMIN ─── */
+.admin-table{width:100%;border-collapse:collapse;font-size:0.85rem}
+.admin-table th{text-align:left;padding:0.75rem 1rem;background:var(--bg2);color:var(--text2);font-weight:600;font-size:0.75rem;text-transform:uppercase;letter-spacing:0.05em;border-bottom:1px solid var(--border)}
+.admin-table td{padding:0.85rem 1rem;border-bottom:1px solid var(--border);color:var(--text)}
+.admin-table tr:hover td{background:var(--surface2)}
+.admin-table-wrap{background:var(--surface);border:1px solid var(--border);border-radius:var(--r2);overflow:hidden}
+.user-badge{display:inline-flex;align-items:center;gap:0.4rem;padding:0.2rem 0.65rem;border-radius:20px;font-size:0.72rem;font-weight:600}
+.badge-active{background:rgba(0,212,170,0.12);color:var(--success);border:1px solid rgba(0,212,170,0.25)}
+.badge-inactive{background:rgba(255,77,109,0.1);color:var(--danger);border:1px solid rgba(255,77,109,0.25)}
+.badge-admin{background:rgba(79,124,255,0.12);color:var(--accent);border:1px solid rgba(79,124,255,0.25)}
+
+/* ─── LOADING ─── */
+.loading-spinner{width:36px;height:36px;border:3px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin 0.8s linear infinite;margin:2rem auto}
+.skeleton{background:linear-gradient(90deg,var(--bg2) 25%,var(--surface2) 50%,var(--bg2) 75%);background-size:200% 100%;animation:shimmer 1.5s infinite;border-radius:var(--r)}
+
+/* ─── INSIGHTS ─── */
+.chart-bar{background:var(--bg2);border-radius:var(--r2);padding:1.5rem;border:1px solid var(--border)}
+.bar-row{display:flex;align-items:center;gap:0.75rem;margin-bottom:0.85rem}
+.bar-label{width:160px;font-size:0.82rem;color:var(--text2);flex-shrink:0;text-align:right}
+.bar-track{flex:1;height:10px;background:var(--bg3);border-radius:5px;overflow:hidden}
+.bar-fill{height:100%;border-radius:5px;transition:width 1s ease}
+.bar-val{width:40px;font-size:0.78rem;font-weight:600;color:var(--text)}
+
+/* ─── LABS ─── */
+.lab-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r2);padding:1.25rem;transition:all 0.2s}
+.lab-card:hover{border-color:var(--accent);transform:translateY(-2px);box-shadow:var(--glow)}
+.lab-card h4{font-size:0.95rem;font-weight:700;margin-bottom:0.3rem}
+.lab-card .lab-addr{font-size:0.8rem;color:var(--text2);margin-bottom:0.5rem}
+.lab-card .lab-dist{font-size:0.75rem;color:var(--accent);font-weight:600}
+.labs-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:1rem}
+
+/* ─── NOTIFICATIONS ─── */
+.notif-item{display:flex;gap:0.85rem;padding:1rem;border-bottom:1px solid var(--border);align-items:flex-start;cursor:pointer;transition:background 0.2s}
+.notif-item:hover{background:var(--surface2)}
+.notif-item.unread{background:rgba(79,124,255,0.04)}
+.notif-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0}
+.notif-body .notif-title{font-size:0.87rem;font-weight:600;margin-bottom:0.15rem}
+.notif-body .notif-text{font-size:0.8rem;color:var(--text2);line-height:1.4}
+.notif-time{font-size:0.72rem;color:var(--text3);margin-top:0.2rem}
+.unread-dot{width:8px;height:8px;border-radius:50%;background:var(--accent);margin-left:auto;margin-top:0.3rem;flex-shrink:0}
+
+/* ─── PAGE HEADER ─── */
+.page-header{margin-bottom:1.75rem}
+.page-header h2{font-size:1.6rem;font-weight:800;margin-bottom:0.25rem}
+.page-header p{color:var(--text2);font-size:0.9rem}
+.header-actions{display:flex;gap:0.75rem;margin-top:0.75rem}
+
+/* ─── UPLOAD ─── */
+.upload-zone{border:2px dashed var(--border2);border-radius:var(--r2);padding:3rem;text-align:center;cursor:pointer;transition:all 0.3s;background:var(--surface)}
+.upload-zone:hover,.upload-zone.drag{border-color:var(--accent);background:rgba(79,124,255,0.04)}
+.upload-icon{font-size:2.5rem;margin-bottom:1rem;animation:float 3s ease infinite}
+.upload-zone h3{font-size:1rem;font-weight:600;margin-bottom:0.3rem}
+.upload-zone p{font-size:0.82rem;color:var(--text2)}
+
+/* ─── COMPARE ─── */
+.compare-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.compare-col{background:var(--surface);border:1px solid var(--border);border-radius:var(--r2);padding:1.25rem}
+.compare-col h4{font-family:var(--font-head);font-size:0.95rem;font-weight:700;margin-bottom:1rem;padding-bottom:0.75rem;border-bottom:1px solid var(--border)}
+.compare-row{display:flex;justify-content:space-between;padding:0.5rem 0;border-bottom:1px solid rgba(255,255,255,0.04);font-size:0.83rem}
+.compare-row .c-key{color:var(--text2)}
+.compare-row .c-val{font-weight:500}
+
+/* ─── MODAL ─── */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.6);backdrop-filter:blur(4px);z-index:200;display:none;align-items:center;justify-content:center;padding:1rem}
+.modal-overlay.open{display:flex}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:var(--r3);padding:2rem;max-width:500px;width:100%;box-shadow:var(--shadow);animation:fadeIn 0.3s ease}
+.modal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem}
+.modal-close{background:none;border:none;font-size:1.2rem;cursor:pointer;color:var(--text2);padding:0.25rem}
+.modal-close:hover{color:var(--text)}
+
+/* ─── FOLLOW-UP ─── */
+.followup-section{background:var(--surface2);border:1px solid var(--border);border-radius:var(--r);padding:1rem;margin-top:1rem}
+.followup-section h4{font-size:0.8rem;font-weight:600;color:var(--text2);margin-bottom:0.6rem;text-transform:uppercase;letter-spacing:0.05em}
+.followup-chips{display:flex;flex-wrap:wrap;gap:0.4rem}
+.followup-chip{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:0.3rem 0.7rem;font-size:0.78rem;color:var(--text2);cursor:pointer;transition:all 0.2s}
+.followup-chip:hover{border-color:var(--accent);color:var(--accent)}
+
+/* ─── RESPONSIVE ─── */
+@media(max-width:900px){
+  .auth-left{display:none}
+  .auth-right{width:100%}
+  .dashboard-grid{grid-template-columns:repeat(2,1fr)}
+  .sidebar{display:none}
+  .main-content{max-width:100vw}
+  .compare-grid{grid-template-columns:1fr}
+  .form-row{grid-template-columns:1fr}
+}
+@media(max-width:600px){
+  .dashboard-grid{grid-template-columns:1fr}
+  .result-header{flex-direction:column}
+  .auth-card{padding:1.75rem}
+  .navbar{padding:0 1rem}
+  .main-content{padding:1rem}
+}
+
+/* ─── ABOUT / CONTACT ─── */
+.about-hero{background:linear-gradient(135deg,var(--surface) 0%,var(--surface2) 100%);border:1px solid var(--border);border-radius:var(--r3);padding:3rem;text-align:center;margin-bottom:2rem;position:relative;overflow:hidden}
+.about-hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 0%,rgba(79,124,255,0.1),transparent 70%)}
+.about-hero h2{font-size:2rem;font-weight:800;background:linear-gradient(135deg,var(--text),var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:0.75rem}
+.team-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:1rem}
+.team-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r2);padding:1.5rem;text-align:center;transition:all 0.2s}
+.team-card:hover{border-color:var(--accent);transform:translateY(-2px)}
+.team-avatar{width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-family:var(--font-head);font-size:1.4rem;font-weight:700;color:#fff;margin:0 auto 0.75rem}
+.team-card h4{font-size:0.95rem;font-weight:700;margin-bottom:0.2rem}
+.team-card p{font-size:0.78rem;color:var(--text2)}
+.contact-form-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r2);padding:2rem;max-width:560px}
+textarea.form-control{resize:vertical;min-height:100px;line-height:1.5}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════ AUTH PAGE ═══════════════ -->
+<div id="auth-page" class="page active">
+  <div style="display:flex;min-height:100vh">
+    <div class="auth-left">
+      <div style="position:relative;z-index:1;width:100%">
+        <div class="auth-logo-big">⚡ BIS Compliance Copilot</div>
+        <div class="auth-tagline">AI-powered BIS Standards Intelligence Platform</div>
+        <div class="auth-feature">
+          <div class="icon">🔍</div>
+          <span>Instant BIS standard lookup with AI confidence scoring</span>
+        </div>
+        <div class="auth-feature">
+          <div class="icon">🗺️</div>
+          <span>Full compliance roadmap with step-by-step certification guide</span>
+        </div>
+        <div class="auth-feature">
+          <div class="icon">🤖</div>
+          <span>AI chatbot assistant for real-time compliance queries</span>
+        </div>
+        <div class="auth-feature">
+          <div class="icon">📊</div>
+          <span>Insights dashboard with trends & risk analysis</span>
+        </div>
+        <div class="auth-feature">
+          <div class="icon">🧪</div>
+          <span>Location-based BIS-approved testing lab finder</span>
+        </div>
+        <div class="auth-stat-row">
+          <div class="auth-stat"><div class="num">1200+</div><div class="lbl">BIS Standards</div></div>
+          <div class="auth-stat"><div class="num">98%</div><div class="lbl">Accuracy</div></div>
+          <div class="auth-stat"><div class="num">5K+</div><div class="lbl">Companies</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="auth-right">
+      <div class="auth-card">
+        <!-- Login / Signup toggle -->
+        <div class="tab-row">
+          <button class="tab-btn active" onclick="showAuthTab('login')">Login</button>
+          <button class="tab-btn" onclick="showAuthTab('signup')">Sign Up</button>
+        </div>
+
+        <!-- LOGIN FORM -->
+        <div id="login-form">
+          <h2 class="auth-title">Welcome Back</h2>
+          <p class="auth-sub">Sign in to your BIS Compliance account</p>
+          <div class="tab-row" style="margin-bottom:1.5rem">
+            <button class="tab-btn active" id="email-tab" onclick="showLoginMethod('email')">Email</button>
+            <button class="tab-btn" id="phone-tab" onclick="showLoginMethod('phone')">Phone + OTP</button>
+          </div>
+
+          <!-- Email Login -->
+          <div id="email-login">
+            <div class="form-group">
+              <label>Email Address</label>
+              <input class="form-control" type="email" id="login-email" placeholder="you@company.com" required>
+            </div>
+            <div class="form-group">
+              <label>Password</label>
+              <input class="form-control" type="password" id="login-password" placeholder="Enter your password">
+              <div style="text-align:right;margin-top:0.3rem"><a class="auth-link" style="font-size:0.78rem">Forgot password?</a></div>
+            </div>
+            <div id="login-error" class="error-msg" style="margin-bottom:0.75rem;display:none"></div>
+            <button class="btn btn-primary" onclick="handleEmailLogin()">🔐 Sign In</button>
+          </div>
+
+          <!-- Phone Login -->
+          <div id="phone-login" style="display:none">
+            <div class="form-group">
+              <label>Phone Number</label>
+              <div class="phone-prefix">
+                <span class="phone-prefix-label">🇮🇳 +91</span>
+                <input class="form-control" type="tel" id="login-phone" placeholder="98765 43210" maxlength="10">
+              </div>
+            </div>
+            <div id="otp-section" style="display:none">
+              <div class="form-group">
+                <label>Enter OTP</label>
+                <div class="otp-row">
+                  <input class="form-control" type="text" maxlength="1" oninput="otpNext(this,0)" id="otp0">
+                  <input class="form-control" type="text" maxlength="1" oninput="otpNext(this,1)" id="otp1">
+                  <input class="form-control" type="text" maxlength="1" oninput="otpNext(this,2)" id="otp2">
+                  <input class="form-control" type="text" maxlength="1" oninput="otpNext(this,3)" id="otp3">
+                  <input class="form-control" type="text" maxlength="1" oninput="otpNext(this,4)" id="otp4">
+                  <input class="form-control" type="text" maxlength="1" oninput="otpNext(this,5)" id="otp5">
+                </div>
+                <div class="otp-timer">Resend OTP in <span id="otp-timer">30</span>s</div>
+              </div>
+            </div>
+            <button class="btn btn-primary" id="otp-btn" onclick="handlePhoneOTP()">📱 Send OTP</button>
+          </div>
+          <div class="auth-divider">or</div>
+          <p style="text-align:center;font-size:0.85rem;color:var(--text2)">Don't have an account? <a class="auth-link" onclick="showAuthTab('signup')">Sign up free</a></p>
+        </div>
+
+        <!-- SIGNUP FORM -->
+        <div id="signup-form" style="display:none">
+          <h2 class="auth-title">Create Account</h2>
+          <p class="auth-sub">Join 5,000+ companies using BIS Copilot</p>
+          <div class="form-row">
+            <div class="form-group">
+              <label>First Name</label>
+              <input class="form-control" type="text" id="su-fname" placeholder="Ravi">
+            </div>
+            <div class="form-group">
+              <label>Last Name</label>
+              <input class="form-control" type="text" id="su-lname" placeholder="Kumar">
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Company Name</label>
+            <input class="form-control" type="text" id="su-company" placeholder="Tata Steel Ltd.">
+          </div>
+          <div class="form-group">
+            <label>Work Email</label>
+            <input class="form-control" type="email" id="su-email" placeholder="ravi@tatasteel.com">
+          </div>
+          <div class="form-group">
+            <label>Phone Number</label>
+            <div class="phone-prefix">
+              <span class="phone-prefix-label">🇮🇳 +91</span>
+              <input class="form-control" type="tel" id="su-phone" placeholder="98765 43210">
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Password</label>
+            <input class="form-control" type="password" id="su-password" placeholder="Min. 8 characters" oninput="checkStrength(this.value)">
+            <div class="strength-bar"><div class="strength-fill" id="strength-fill" style="width:0%;background:var(--danger)"></div></div>
+            <div style="font-size:0.72rem;color:var(--text3);margin-top:0.2rem" id="strength-label"></div>
+          </div>
+          <div id="signup-error" class="error-msg" style="margin-bottom:0.75rem;display:none"></div>
+          <button class="btn btn-primary" onclick="handleSignup()">🚀 Create Account</button>
+          <p style="text-align:center;font-size:0.78rem;color:var(--text3);margin-top:1rem">By signing up, you agree to our <a class="auth-link">Terms</a> and <a class="auth-link">Privacy Policy</a></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ MAIN APP ═══════════════ -->
+<div id="app-page" class="page">
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="nav-logo" onclick="showView('dashboard')">⚡ BIS Copilot</div>
+    <div class="nav-links">
+      <button class="nav-link active" id="nl-dashboard" onclick="navTo('dashboard')">Dashboard</button>
+      <button class="nav-link" id="nl-search" onclick="navTo('search')">AI Search</button>
+      <button class="nav-link" id="nl-chat" onclick="navTo('chat')">AI Chat</button>
+      <button class="nav-link" id="nl-labs" onclick="navTo('labs')">Testing Labs</button>
+      <button class="nav-link" id="nl-about" onclick="navTo('about')">About</button>
+      <button class="nav-link" id="nl-contact" onclick="navTo('contact')">Contact</button>
+    </div>
+    <div class="nav-actions">
+      <div class="theme-toggle" onclick="toggleTheme()" title="Toggle theme">🌙</div>
+      <button class="btn btn-outline btn-sm" onclick="navTo('notifications')" style="position:relative">
+        🔔 <span class="notif-dot" style="position:relative;top:-6px;right:0;display:inline-block;width:7px;height:7px;margin-left:-4px"></span>
+      </button>
+      <div class="nav-avatar" onclick="toggleUserMenu()" id="nav-avatar">RK
+        <div class="notif-dot"></div>
+      </div>
+    </div>
+  </nav>
+
+  <div class="app-body">
+    <!-- Sidebar -->
+    <div class="sidebar">
+      <div class="sidebar-section">
+        <div class="sidebar-label">Main</div>
+        <button class="sidebar-item active" id="si-dashboard" onclick="showView('dashboard')"><span class="si-icon">📊</span>Dashboard</button>
+        <button class="sidebar-item" id="si-search" onclick="showView('search')"><span class="si-icon">🔍</span>AI Search</button>
+        <button class="sidebar-item" id="si-chat" onclick="showView('chat')"><span class="si-icon">🤖</span>AI Chatbot</button>
+        <button class="sidebar-item" id="si-insights" onclick="showView('insights')"><span class="si-icon">📈</span>Insights</button>
+      </div>
+      <div class="sidebar-section">
+        <div class="sidebar-label">Tools</div>
+        <button class="sidebar-item" id="si-history" onclick="showView('history')"><span class="si-icon">🕐</span>Search History<span class="si-badge">12</span></button>
+        <button class="sidebar-item" id="si-bookmarks" onclick="showView('bookmarks')"><span class="si-icon">🔖</span>Bookmarks</button>
+        <button class="sidebar-item" id="si-compare" onclick="showView('compare')"><span class="si-icon">⚖️</span>Compare</button>
+        <button class="sidebar-item" id="si-upload" onclick="showView('upload')"><span class="si-icon">📂</span>Upload Brochure</button>
+        <button class="sidebar-item" id="si-labs" onclick="showView('labs')"><span class="si-icon">🧪</span>Testing Labs</button>
+      </div>
+      <div class="sidebar-section">
+        <div class="sidebar-label">System</div>
+        <button class="sidebar-item" id="si-notifications" onclick="showView('notifications')"><span class="si-icon">🔔</span>Notifications<span class="si-badge">3</span></button>
+        <button class="sidebar-item" id="si-admin" onclick="showView('admin')"><span class="si-icon">⚙️</span>Admin Panel</button>
+        <button class="sidebar-item" id="si-about" onclick="showView('about')"><span class="si-icon">ℹ️</span>About</button>
+        <button class="sidebar-item" id="si-contact" onclick="showView('contact')"><span class="si-icon">✉️</span>Contact</button>
+      </div>
+      <div style="margin-top:auto;padding:1rem">
+        <div style="background:var(--bg2);border-radius:var(--r);padding:0.9rem;border:1px solid var(--border)">
+          <div style="font-size:0.78rem;font-weight:600;margin-bottom:0.2rem" id="sidebar-user-name">Ravi Kumar</div>
+          <div style="font-size:0.72rem;color:var(--text2)" id="sidebar-user-email">ravi@tatasteel.com</div>
+          <button class="btn btn-outline btn-sm" style="width:100%;margin-top:0.6rem;font-size:0.75rem" onclick="logout()">Sign Out</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+
+      <!-- ── DASHBOARD VIEW ── -->
+      <div class="view active" id="view-dashboard">
+        <div class="page-header">
+          <h2>👋 Good Morning, <span id="dash-name">Ravi</span>!</h2>
+          <p>Here's your compliance overview for today</p>
+        </div>
+
+        <!-- Compliance Score Card -->
+        <div class="score-card" style="background:linear-gradient(135deg, var(--surface), var(--surface2)); border:1px solid var(--border); border-radius:var(--r3); padding:2rem; display:flex; gap:2rem; align-items:center; margin-bottom:1.5rem; box-shadow:var(--shadow); flex-wrap:wrap;">
+          <div class="score-circle" style="position:relative; width:120px; height:120px; flex-shrink:0;">
+            <svg viewBox="0 0 36 36" style="width:100%; height:100%; transform:rotate(-90deg);">
+              <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="var(--bg3)" stroke-width="3" />
+              <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="var(--accent)" stroke-width="3" stroke-dasharray="75, 100" />
+            </svg>
+            <div style="position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;">
+              <span style="font-family:var(--font-head); font-size:1.8rem; font-weight:800; line-height:1;">75</span>
+              <span style="font-size:0.7rem; color:var(--text2);">/100</span>
+            </div>
+          </div>
+          <div style="flex:1; min-width: 250px;">
+            <h3 style="font-size:1.2rem; font-weight:700; margin-bottom:0.5rem;">Overall Compliance Score</h3>
+            <p style="font-size:0.85rem; color:var(--text2); margin-bottom:1rem;">Your compliance health is good, but needs attention in pending reviews.</p>
+            <div style="display:flex; gap:1.5rem; flex-wrap:wrap;">
+              <div>
+                <div style="font-size:0.75rem; color:var(--text3); text-transform:uppercase; letter-spacing:0.05em; margin-bottom:0.2rem;">Docs Uploaded</div>
+                <div style="font-weight:600;">10 / 10</div>
+              </div>
+              <div>
+                <div style="font-size:0.75rem; color:var(--text3); text-transform:uppercase; letter-spacing:0.05em; margin-bottom:0.2rem;">Tests Passed</div>
+                <div style="font-weight:600;">4 / 5</div>
+              </div>
+              <div>
+                <div style="font-size:0.75rem; color:var(--text3); text-transform:uppercase; letter-spacing:0.05em; margin-bottom:0.2rem;">Certifications</div>
+                <div style="font-weight:600; color:var(--warn);">2 / 3 Active</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="dashboard-grid">
+          <div class="stat-card blue">
+            <div class="stat-icon">🔍</div>
+            <div class="stat-num">247</div>
+            <div class="stat-label">Total Searches</div>
+            <div class="stat-delta up">↑ 18% this month</div>
+          </div>
+          <div class="stat-card purple">
+            <div class="stat-icon">📋</div>
+            <div class="stat-num">89</div>
+            <div class="stat-label">Standards Reviewed</div>
+            <div class="stat-delta up">↑ 12 new this week</div>
+          </div>
+          <div class="stat-card teal">
+            <div class="stat-icon">✅</div>
+            <div class="stat-num">34</div>
+            <div class="stat-label">Compliant Products</div>
+            <div class="stat-delta up">↑ 5 this week</div>
+          </div>
+          <div class="stat-card gold">
+            <div class="stat-icon">⚠️</div>
+            <div class="stat-num">7</div>
+            <div class="stat-label">Pending Reviews</div>
+            <div class="stat-delta down">Needs attention</div>
+          </div>
+        </div>
+
+        <!-- Quick Search -->
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--r2);padding:1.5rem;margin-bottom:1.5rem">
+          <h3 style="font-size:1rem;font-weight:700;margin-bottom:1rem">🔍 Quick BIS Search</h3>
+          <div style="display:flex;gap:0.75rem">
+            <input class="form-control" id="dash-search" placeholder='Try "OPC Cement 43 Grade" or "Fe500 TMT Steel"' style="flex:1" onkeydown="if(event.key==='Enter')dashboardSearch()">
+            <button class="btn btn-primary" style="width:auto;white-space:nowrap" onclick="dashboardSearch()">Search Standards →</button>
+          </div>
+        </div>
+
+        <!-- AI Trend Prediction -->
+        <div style="background:var(--surface); border:1px solid var(--border); border-radius:var(--r2); padding:1.5rem; margin-bottom:1.5rem;">
+          <h3 style="font-size:1rem; font-weight:700; margin-bottom:1rem; display:flex; align-items:center; gap:0.5rem;">✨ AI Trend Prediction</h3>
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:1.5rem;">
+            <div>
+              <h4 style="font-size:0.85rem; color:var(--text2); margin-bottom:0.75rem; text-transform:uppercase; letter-spacing:0.05em;">Trending Products</h4>
+              <div style="display:flex; flex-direction:column; gap:0.6rem;">
+                <div style="display:flex; align-items:center; justify-content:space-between; padding:0.6rem 0.8rem; background:var(--bg2); border-radius:8px;">
+                  <span style="font-size:0.85rem; font-weight:500;">☀️ Solar Panels</span>
+                  <span style="font-size:0.75rem; font-weight:600; color:var(--success);">+15% search</span>
+                </div>
+                <div style="display:flex; align-items:center; justify-content:space-between; padding:0.6rem 0.8rem; background:var(--bg2); border-radius:8px;">
+                  <span style="font-size:0.85rem; font-weight:500;">🔋 EV Batteries</span>
+                  <span style="font-size:0.75rem; font-weight:600; color:var(--success);">+12% search</span>
+                </div>
+              </div>
+            </div>
+            <div>
+              <h4 style="font-size:0.85rem; color:var(--text2); margin-bottom:0.75rem; text-transform:uppercase; letter-spacing:0.05em;">Most Required Standards</h4>
+              <div style="display:flex; flex-direction:column; gap:0.6rem;">
+                <div style="display:flex; align-items:center; justify-content:space-between; padding:0.6rem 0.8rem; background:var(--bg2); border-radius:8px;">
+                  <span style="font-size:0.85rem; font-weight:500;">IS 14286 (Solar Modules)</span>
+                  <span style="font-size:0.75rem; font-weight:600; color:var(--accent);">High Demand</span>
+                </div>
+                <div style="display:flex; align-items:center; justify-content:space-between; padding:0.6rem 0.8rem; background:var(--bg2); border-radius:8px;">
+                  <span style="font-size:0.85rem; font-weight:500;">IS 16046 (Secondary Cells)</span>
+                  <span style="font-size:0.75rem; font-weight:600; color:var(--accent);">Rising</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent Activity -->
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.25rem">
+          <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--r2);padding:1.25rem">
+            <h3 style="font-size:0.9rem;font-weight:700;margin-bottom:1rem;color:var(--text2);text-transform:uppercase;letter-spacing:0.05em">Recent Searches</h3>
+            <div style="display:flex;flex-direction:column;gap:0.6rem">
+              <div style="display:flex;align-items:center;gap:0.6rem;font-size:0.85rem;cursor:pointer" onclick="quickSearch('OPC Cement 43 Grade')">
+                <span style="font-size:0.9rem">🧱</span><span>OPC Cement 43 Grade</span><span style="margin-left:auto;font-size:0.72rem;color:var(--text3)">2h ago</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:0.6rem;font-size:0.85rem;cursor:pointer" onclick="quickSearch('Fe500 TMT Steel')">
+                <span style="font-size:0.9rem">⚙️</span><span>Fe500 TMT Steel</span><span style="margin-left:auto;font-size:0.72rem;color:var(--text3)">Yesterday</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:0.6rem;font-size:0.85rem;cursor:pointer" onclick="quickSearch('IS 1948 Aluminum Windows')">
+                <span style="font-size:0.9rem">🪟</span><span>IS 1948 Aluminum Windows</span><span style="margin-left:auto;font-size:0.72rem;color:var(--text3)">2d ago</span>
+              </div>
+            </div>
+          </div>
+          <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--r2);padding:1.25rem">
+            <h3 style="font-size:0.9rem;font-weight:700;margin-bottom:1rem;color:var(--text2);text-transform:uppercase;letter-spacing:0.05em">Alerts & Updates</h3>
+            <div style="display:flex;flex-direction:column;gap:0.75rem">
+              <div style="display:flex;gap:0.6rem;font-size:0.82rem;align-items:flex-start">
+                <span style="color:var(--warn)">⚠️</span><span><b>IS 8112</b> (Portland Cement) standard updated. Review required.</span>
+              </div>
+              <div style="display:flex;gap:0.6rem;font-size:0.82rem;align-items:flex-start">
+                <span style="color:var(--success)">✅</span><span>BIS certification for <b>IS 1786</b> renewed successfully.</span>
+              </div>
+              <div style="display:flex;gap:0.6rem;font-size:0.82rem;align-items:flex-start">
+                <span style="color:var(--accent)">ℹ️</span><span>New mandatory standard for <b>PVC pipes</b> effective April 2025.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── SEARCH VIEW ── -->
+      <div class="view" id="view-search">
+        <div class="search-hero">
+          <h1>Find BIS Standards with AI</h1>
+          <p>Enter any product description — our AI maps it to the right IS standards instantly</p>
+        </div>
+        <div class="search-box">
+          <span class="search-icon">🔍</span>
+          <input class="search-input" id="main-search-input" placeholder='e.g. "OPC Cement 43 Grade" or "Fe500 TMT Steel"' onkeydown="if(event.key==='Enter')performSearch()">
+          <div class="search-actions">
+            <button class="btn btn-outline btn-sm" onclick="startVoiceSearch()" title="Voice Search">🎤</button>
+            <button class="btn btn-primary btn-sm" onclick="performSearch()">Search →</button>
+          </div>
+        </div>
+        <div class="search-suggestions">
+          <span class="suggestion-chip" onclick="quickSearch('OPC Cement 43 Grade')">🧱 OPC Cement 43</span>
+          <span class="suggestion-chip" onclick="quickSearch('Fe500 TMT Steel Bars')">⚙️ Fe500 TMT Steel</span>
+          <span class="suggestion-chip" onclick="quickSearch('PVC Water Pipes')">🔵 PVC Water Pipes</span>
+          <span class="suggestion-chip" onclick="quickSearch('LED Bulbs 9W')">💡 LED Bulbs</span>
+          <span class="suggestion-chip" onclick="quickSearch('Drinking Water BIS')">💧 Drinking Water</span>
+          <span class="suggestion-chip" onclick="quickSearch('Aluminum Window Frames')">🪟 Aluminum Windows</span>
+        </div>
+        <div id="search-status" style="text-align:center;margin-top:1rem;display:none">
+          <div class="loading-spinner"></div>
+          <p style="color:var(--text2);font-size:0.87rem;margin-top:0.5rem" id="search-status-text">Analyzing with AI...</p>
+        </div>
+        <div id="search-results" class="results-grid"></div>
+        <div id="followup-section" style="display:none">
+          <div class="followup-section">
+            <h4>💡 Follow-up Questions</h4>
+            <div class="followup-chips" id="followup-chips"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── CHAT VIEW ── -->
+      <div class="view" id="view-chat">
+        <div class="page-header">
+          <h2>🤖 AI Compliance Assistant</h2>
+          <p>Ask anything about BIS standards, certification processes, or compliance requirements</p>
+        </div>
+        <div class="chat-container">
+          <div class="chat-messages" id="chat-messages">
+            <div class="chat-msg bot" style="max-width:90%">
+              <div class="chat-avatar">AI</div>
+              <div class="chat-bubble">
+                <b>Hello! I'm your BIS Compliance AI Assistant.</b><br><br>
+                I can help you with:<br>
+                • Finding relevant BIS/IS standards for any product<br>
+                • Explaining certification processes step by step<br>
+                • Identifying mandatory vs optional compliance<br>
+                • Locating BIS-approved testing labs<br>
+                • Understanding compliance risk levels<br><br>
+                What would you like to know today?
+              </div>
+            </div>
+          </div>
+          <div class="chat-input-row">
+            <textarea class="chat-input" id="chat-input" placeholder="Ask about any BIS standard or compliance requirement..." rows="1" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendChat()}"></textarea>
+            <button class="chat-send" onclick="sendChat()">➤</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── INSIGHTS VIEW ── -->
+      <div class="view" id="view-insights">
+        <div class="page-header">
+          <h2>📈 Compliance Insights</h2>
+          <p>Trends, patterns, and analytics from your compliance activities</p>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;margin-bottom:1.5rem">
+          <div class="chart-bar">
+            <h3 style="font-size:0.95rem;font-weight:700;margin-bottom:1.25rem">Top Searched Products</h3>
+            <div class="bar-row"><div class="bar-label">OPC Cement 43 Grade</div><div class="bar-track"><div class="bar-fill" style="width:92%;background:linear-gradient(90deg,var(--accent),var(--accent2))"></div></div><div class="bar-val">92</div></div>
+            <div class="bar-row"><div class="bar-label">Fe500 TMT Steel</div><div class="bar-track"><div class="bar-fill" style="width:78%;background:linear-gradient(90deg,var(--accent),var(--accent2))"></div></div><div class="bar-val">78</div></div>
+            <div class="bar-row"><div class="bar-label">PVC Water Pipes</div><div class="bar-track"><div class="bar-fill" style="width:65%;background:linear-gradient(90deg,var(--accent),var(--accent2))"></div></div><div class="bar-val">65</div></div>
+            <div class="bar-row"><div class="bar-label">LED Bulbs</div><div class="bar-track"><div class="bar-fill" style="width:54%;background:linear-gradient(90deg,var(--accent),var(--accent2))"></div></div><div class="bar-val">54</div></div>
+            <div class="bar-row"><div class="bar-label">Drinking Water</div><div class="bar-track"><div class="bar-fill" style="width:43%;background:linear-gradient(90deg,var(--accent),var(--accent2))"></div></div><div class="bar-val">43</div></div>
+          </div>
+          <div class="chart-bar">
+            <h3 style="font-size:0.95rem;font-weight:700;margin-bottom:1.25rem">Most Referenced Standards</h3>
+            <div class="bar-row"><div class="bar-label">IS 1489 (Portland Cement)</div><div class="bar-track"><div class="bar-fill" style="width:88%;background:linear-gradient(90deg,var(--accent3),#00b38a)"></div></div><div class="bar-val">88</div></div>
+            <div class="bar-row"><div class="bar-label">IS 1786 (TMT Steel)</div><div class="bar-track"><div class="bar-fill" style="width:82%;background:linear-gradient(90deg,var(--accent3),#00b38a)"></div></div><div class="bar-val">82</div></div>
+            <div class="bar-row"><div class="bar-label">IS 4985 (PVC Pipes)</div><div class="bar-track"><div class="bar-fill" style="width:69%;background:linear-gradient(90deg,var(--accent3),#00b38a)"></div></div><div class="bar-val">69</div></div>
+            <div class="bar-row"><div class="bar-label">IS 16102 (LED Lights)</div><div class="bar-track"><div class="bar-fill" style="width:58%;background:linear-gradient(90deg,var(--accent3),#00b38a)"></div></div><div class="bar-val">58</div></div>
+            <div class="bar-row"><div class="bar-label">IS 10500 (Drinking Water)</div><div class="bar-track"><div class="bar-fill" style="width:47%;background:linear-gradient(90deg,var(--accent3),#00b38a)"></div></div><div class="bar-val">47</div></div>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1rem">
+          <div class="stat-card blue"><div class="stat-icon">📊</div><div class="stat-num">247</div><div class="stat-label">Total Searches</div><div class="stat-delta up">This month</div></div>
+          <div class="stat-card teal"><div class="stat-icon">✅</div><div class="stat-num">91%</div><div class="stat-label">Mandatory Compliance</div><div class="stat-delta up">Of found standards</div></div>
+          <div class="stat-card gold"><div class="stat-icon">⚠️</div><div class="stat-num">Medium</div><div class="stat-label">Avg. Risk Level</div><div class="stat-delta down">Industry baseline</div></div>
+        </div>
+      </div>
+
+      <!-- ── HISTORY VIEW ── -->
+      <div class="view" id="view-history">
+        <div class="page-header">
+          <h2>🕐 Search History</h2>
+          <p>All your past BIS standard searches</p>
+          <div class="header-actions">
+            <button class="btn btn-outline btn-sm" onclick="clearHistory()">🗑 Clear History</button>
+          </div>
+        </div>
+        <div class="history-list" id="history-list">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- ── BOOKMARKS VIEW ── -->
+      <div class="view" id="view-bookmarks">
+        <div class="page-header">
+          <h2>🔖 Saved Standards</h2>
+          <p>Your bookmarked BIS standards and compliance reports</p>
+        </div>
+        <div id="bookmarks-list" style="display:grid;gap:1rem"></div>
+      </div>
+
+      <!-- ── COMPARE VIEW ── -->
+      <div class="view" id="view-compare">
+        <div class="page-header">
+          <h2>⚖️ Compare Standards</h2>
+          <p>Side-by-side comparison of BIS standards</p>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1.5rem">
+          <div><label class="form-group"><span style="font-size:0.8rem;font-weight:600;color:var(--text2);display:block;margin-bottom:0.4rem;text-transform:uppercase;letter-spacing:0.05em">Standard A</span>
+            <input class="form-control" id="compare-a" placeholder='e.g. "IS 1489 Portland Cement"'>
+          </label></div>
+          <div><label class="form-group"><span style="font-size:0.8rem;font-weight:600;color:var(--text2);display:block;margin-bottom:0.4rem;text-transform:uppercase;letter-spacing:0.05em">Standard B</span>
+            <input class="form-control" id="compare-b" placeholder='e.g. "IS 8112 Portland Cement"'>
+          </label></div>
+        </div>
+        <button class="btn btn-primary" style="width:auto;margin-bottom:1.5rem" onclick="compareStandards()">Compare →</button>
+        <div id="compare-result" style="display:none">
+          <div class="compare-grid">
+            <div class="compare-col">
+              <h4 id="comp-a-title">IS 1489 — Portland Pozzolana Cement</h4>
+              <div class="compare-row"><span class="c-key">Type</span><span class="c-val">Portland Pozzolana Cement</span></div>
+              <div class="compare-row"><span class="c-key">Grade</span><span class="c-val">43 / 53</span></div>
+              <div class="compare-row"><span class="c-key">Status</span><span class="c-val"><span class="pill pill-mandatory">Mandatory</span></span></div>
+              <div class="compare-row"><span class="c-key">Risk Level</span><span class="c-val" style="color:var(--warn)">Medium</span></div>
+              <div class="compare-row"><span class="c-key">Certification Body</span><span class="c-val">BIS (Bureau of Indian Standards)</span></div>
+              <div class="compare-row"><span class="c-key">Revision Year</span><span class="c-val">2015</span></div>
+              <div class="compare-row"><span class="c-key">Scope</span><span class="c-val">Construction, Infrastructure</span></div>
+            </div>
+            <div class="compare-col">
+              <h4 id="comp-b-title">IS 8112 — Ordinary Portland Cement</h4>
+              <div class="compare-row"><span class="c-key">Type</span><span class="c-val">Ordinary Portland Cement</span></div>
+              <div class="compare-row"><span class="c-key">Grade</span><span class="c-val">43</span></div>
+              <div class="compare-row"><span class="c-key">Status</span><span class="c-val"><span class="pill pill-mandatory">Mandatory</span></span></div>
+              <div class="compare-row"><span class="c-key">Risk Level</span><span class="c-val" style="color:var(--danger)">High</span></div>
+              <div class="compare-row"><span class="c-key">Certification Body</span><span class="c-val">BIS (Bureau of Indian Standards)</span></div>
+              <div class="compare-row"><span class="c-key">Revision Year</span><span class="c-val">2013</span></div>
+              <div class="compare-row"><span class="c-key">Scope</span><span class="c-val">General Construction</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── UPLOAD VIEW ── -->
+      <div class="view" id="view-upload">
+        <div class="page-header">
+          <h2>📂 Upload Product Brochure</h2>
+          <p>Upload your product brochure for automatic BIS standard identification</p>
+        </div>
+        <div class="upload-zone" id="upload-zone" ondragover="event.preventDefault();this.classList.add('drag')" ondragleave="this.classList.remove('drag')" ondrop="handleDrop(event)" onclick="document.getElementById('file-input').click()">
+          <div class="upload-icon">📄</div>
+          <h3>Drop your brochure here or click to browse</h3>
+          <p>Supports PDF, JPG, PNG, DOCX — Max 10MB</p>
+          <input type="file" id="file-input" style="display:none" accept=".pdf,.jpg,.jpeg,.png,.docx" onchange="handleFileUpload(event)">
+        </div>
+        <div id="upload-result" style="display:none;margin-top:1.5rem"></div>
+      </div>
+
+      <!-- ── LABS VIEW ── -->
+      <div class="view" id="view-labs">
+        <div class="page-header">
+          <h2>🧪 BIS-Approved Testing Labs</h2>
+          <p>Find nearby certified laboratories for BIS standard testing</p>
+          <div class="header-actions">
+            <button class="btn btn-primary btn-sm" onclick="findNearbyLabs()">📍 Use My Location</button>
+          </div>
+        </div>
+        <div id="labs-status" style="display:none;text-align:center;padding:1.5rem"><div class="loading-spinner"></div><p style="color:var(--text2);margin-top:0.5rem;font-size:0.87rem">Finding labs near you...</p></div>
+        <div class="labs-grid" id="labs-grid">
+          <div class="lab-card"><h4>National Test House (NTH) - Chennai</h4><div class="lab-addr">📍 Industrial Estate, Guindy, Chennai - 600032</div><div class="lab-dist">🟢 Accredited | All material testing</div><button class="btn btn-outline btn-sm" style="margin-top:0.75rem" onclick="openLabBooking('National Test House (NTH) - Chennai', 'Industrial Estate, Guindy, Chennai - 600032')">Book Slot</button></div>
+          <div class="lab-card"><h4>NABL Lab - SRTC Bangalore</h4><div class="lab-addr">📍 Yeshwantpur, Bangalore - 560022</div><div class="lab-dist">🟢 Accredited | Steel & Cement</div><button class="btn btn-outline btn-sm" style="margin-top:0.75rem" onclick="openLabBooking('NABL Lab - SRTC Bangalore', 'Yeshwantpur, Bangalore - 560022')">Book Slot</button></div>
+          <div class="lab-card"><h4>IIT Madras - Material Testing</h4><div class="lab-addr">📍 Sardar Patel Road, Chennai - 600036</div><div class="lab-dist">🟢 Accredited | Civil & Structural</div><button class="btn btn-outline btn-sm" style="margin-top:0.75rem" onclick="openLabBooking('IIT Madras - Material Testing', 'Sardar Patel Road, Chennai - 600036')">Book Slot</button></div>
+          <div class="lab-card"><h4>Central Building Research Institute</h4><div class="lab-addr">📍 CBRI, Roorkee, Uttarakhand - 247667</div><div class="lab-dist">🟢 Accredited | Construction Materials</div><button class="btn btn-outline btn-sm" style="margin-top:0.75rem" onclick="openLabBooking('Central Building Research Institute', 'CBRI, Roorkee, Uttarakhand - 247667')">Book Slot</button></div>
+          <div class="lab-card"><h4>BIS Regional Lab - Coimbatore</h4><div class="lab-addr">📍 Race Course Road, Coimbatore - 641018</div><div class="lab-dist">🟢 Accredited | All categories</div><button class="btn btn-outline btn-sm" style="margin-top:0.75rem" onclick="openLabBooking('BIS Regional Lab - Coimbatore', 'Race Course Road, Coimbatore - 641018')">Book Slot</button></div>
+          <div class="lab-card"><h4>RITES Quality Assurance Lab</h4><div class="lab-addr">📍 Sector 29, Gurgaon - 122001</div><div class="lab-dist">🟢 Accredited | Infrastructure</div><button class="btn btn-outline btn-sm" style="margin-top:0.75rem" onclick="openLabBooking('RITES Quality Assurance Lab', 'Sector 29, Gurgaon - 122001')">Book Slot</button></div>
+        </div>
+      </div>
+
+      <!-- ── NOTIFICATIONS VIEW ── -->
+      <div class="view" id="view-notifications">
+        <div class="page-header">
+          <h2>🔔 Notifications</h2>
+          <p>Updates on BIS standards and your compliance status</p>
+          <div class="header-actions"><button class="btn btn-outline btn-sm" onclick="markAllRead()">✓ Mark All Read</button></div>
+        </div>
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--r2);overflow:hidden">
+          <div class="notif-item unread"><div class="notif-icon" style="background:rgba(255,179,71,0.15)">⚠️</div><div class="notif-body"><div class="notif-title">Standard Updated: IS 8112:2013</div><div class="notif-text">Ordinary Portland Cement standard has been revised. New testing requirements for compressive strength added.</div><div class="notif-time">2 hours ago</div></div><div class="unread-dot"></div></div>
+          <div class="notif-item unread"><div class="notif-icon" style="background:rgba(79,124,255,0.15)">📋</div><div class="notif-body"><div class="notif-title">New Mandatory Standard: PVC Pipes</div><div class="notif-text">IS 4985 (UPVC Pipes) compliance is now mandatory for municipal projects from April 2025.</div><div class="notif-time">1 day ago</div></div><div class="unread-dot"></div></div>
+          <div class="notif-item unread"><div class="notif-icon" style="background:rgba(0,212,170,0.15)">✅</div><div class="notif-body"><div class="notif-title">Certification Approved</div><div class="notif-text">Your product application for IS 1786 (TMT Steel) has been provisionally approved by BIS.</div><div class="notif-time">3 days ago</div></div><div class="unread-dot"></div></div>
+          <div class="notif-item"><div class="notif-icon" style="background:rgba(124,92,252,0.15)">🔍</div><div class="notif-body"><div class="notif-title">AI Search Summary</div><div class="notif-text">Your weekly compliance search report is ready. 12 new standards found relevant to your products.</div><div class="notif-time">1 week ago</div></div></div>
+          <div class="notif-item"><div class="notif-icon" style="background:rgba(79,124,255,0.15)">📊</div><div class="notif-body"><div class="notif-title">Monthly Insights Ready</div><div class="notif-text">Your monthly compliance insights report for March 2025 is now available.</div><div class="notif-time">2 weeks ago</div></div></div>
+        </div>
+      </div>
+
+      <!-- ── ADMIN VIEW ── -->
+      <div class="view" id="view-admin">
+        <div class="page-header">
+          <h2>⚙️ Admin Panel</h2>
+          <p>Manage users, BIS datasets, and system configuration</p>
+          <div class="header-actions">
+            <button class="btn btn-primary btn-sm" onclick="showModal('add-user-modal')">+ Add User</button>
+            <button class="btn btn-outline btn-sm">📤 Export</button>
+          </div>
+        </div>
+        <!-- Stats Row -->
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:1.5rem">
+          <div class="stat-card blue"><div class="stat-icon">👥</div><div class="stat-num">5,284</div><div class="stat-label">Total Users</div></div>
+          <div class="stat-card teal"><div class="stat-icon">✅</div><div class="stat-num">4,912</div><div class="stat-label">Active</div></div>
+          <div class="stat-card gold"><div class="stat-icon">📚</div><div class="stat-num">1,247</div><div class="stat-label">BIS Standards in DB</div></div>
+          <div class="stat-card purple"><div class="stat-icon">🔍</div><div class="stat-num">89K</div><div class="stat-label">Total Searches</div></div>
+        </div>
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead><tr><th>User</th><th>Company</th><th>Email</th><th>Role</th><th>Status</th><th>Searches</th><th>Actions</th></tr></thead>
+            <tbody>
+              <tr><td><b>Ravi Kumar</b></td><td>Tata Steel</td><td>ravi@tatasteel.com</td><td><span class="user-badge badge-admin">Admin</span></td><td><span class="user-badge badge-active">Active</span></td><td>247</td><td><button class="btn btn-outline btn-sm">Edit</button></td></tr>
+              <tr><td><b>Priya Sharma</b></td><td>ACC Ltd.</td><td>priya@acclimited.com</td><td><span class="user-badge badge-active">User</span></td><td><span class="user-badge badge-active">Active</span></td><td>189</td><td><button class="btn btn-outline btn-sm">Edit</button></td></tr>
+              <tr><td><b>Arjun Mehta</b></td><td>Ultratech</td><td>arjun@ultratech.com</td><td><span class="user-badge badge-active">User</span></td><td><span class="user-badge badge-active">Active</span></td><td>134</td><td><button class="btn btn-outline btn-sm">Edit</button></td></tr>
+              <tr><td><b>Sunita Rao</b></td><td>Dalmia</td><td>sunita@dalmia.com</td><td><span class="user-badge badge-active">User</span></td><td><span class="user-badge badge-inactive">Inactive</span></td><td>92</td><td><button class="btn btn-outline btn-sm">Edit</button></td></tr>
+              <tr><td><b>Vikram Singh</b></td><td>RITES</td><td>vikram@rites.com</td><td><span class="user-badge badge-active">User</span></td><td><span class="user-badge badge-active">Active</span></td><td>78</td><td><button class="btn btn-outline btn-sm">Edit</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ── ABOUT VIEW ── -->
+      <div class="view" id="view-about">
+        <div class="about-hero">
+          <div style="position:relative;z-index:1">
+            <h2>About BIS Compliance Copilot</h2>
+            <p style="color:var(--text2);max-width:600px;margin:0 auto 1.5rem;line-height:1.7">India's most advanced AI-powered platform for Bureau of Indian Standards (BIS) compliance intelligence. We help manufacturers, importers, and quality teams navigate complex BIS regulations with confidence.</p>
+            <div style="display:flex;gap:2rem;justify-content:center;flex-wrap:wrap">
+              <div class="auth-stat"><div class="num">1200+</div><div class="lbl">BIS Standards</div></div>
+              <div class="auth-stat"><div class="num">5K+</div><div class="lbl">Companies</div></div>
+              <div class="auth-stat"><div class="num">98%</div><div class="lbl">AI Accuracy</div></div>
+              <div class="auth-stat"><div class="num">24/7</div><div class="lbl">AI Support</div></div>
+            </div>
+          </div>
+        </div>
+        <h3 style="font-size:1.1rem;font-weight:700;margin-bottom:1rem">Our Mission</h3>
+        <p style="color:var(--text2);line-height:1.8;margin-bottom:2rem">BIS Compliance Copilot was founded to democratize access to quality standards information in India. Our AI engine analyzes product descriptions and maps them to relevant IS (Indian Standards) with unmatched accuracy, saving compliance teams hundreds of hours annually.</p>
+        <h3 style="font-size:1.1rem;font-weight:700;margin-bottom:1rem">Meet the Team</h3>
+        <div class="team-grid">
+          <div class="team-card"><div class="team-avatar">RK</div><h4>Ravi Kumar</h4><p>CEO & Co-founder</p></div>
+          <div class="team-card"><div class="team-avatar" style="background:linear-gradient(135deg,var(--accent2),#a855f7)">PS</div><h4>Priya Sharma</h4><p>CTO & AI Lead</p></div>
+          <div class="team-card"><div class="team-avatar" style="background:linear-gradient(135deg,var(--accent3),#00a87e)">AM</div><h4>Arjun Mehta</h4><p>Head of Standards</p></div>
+          <div class="team-card"><div class="team-avatar" style="background:linear-gradient(135deg,var(--gold),#e67e22)">SR</div><h4>Sunita Rao</h4><p>Product Manager</p></div>
+        </div>
+      </div>
+
+      <!-- ── CONTACT VIEW ── -->
+      <div class="view" id="view-contact">
+        <div class="page-header">
+          <h2>✉️ Contact Us</h2>
+          <p>Reach out to our team for support, partnerships, or feedback</p>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:2rem;align-items:start">
+          <div>
+            <div class="contact-form-card">
+              <h3 style="font-size:1rem;font-weight:700;margin-bottom:1.25rem">Send us a message</h3>
+              <div class="form-group"><label>Your Name</label><input class="form-control" placeholder="Full name"></div>
+              <div class="form-group"><label>Email</label><input class="form-control" type="email" placeholder="you@company.com"></div>
+              <div class="form-group"><label>Subject</label>
+                <select class="form-control">
+                  <option>General Inquiry</option>
+                  <option>Technical Support</option>
+                  <option>Partnership</option>
+                  <option>Report a Bug</option>
+                </select>
+              </div>
+              <div class="form-group"><label>Message</label><textarea class="form-control" placeholder="How can we help you?"></textarea></div>
+              <button class="btn btn-primary">Send Message ✈️</button>
+            </div>
+          </div>
+          <div>
+            <div style="display:flex;flex-direction:column;gap:1rem">
+              <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--r2);padding:1.25rem;display:flex;gap:1rem;align-items:flex-start">
+                <div style="width:40px;height:40px;border-radius:12px;background:rgba(79,124,255,0.1);display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0">📧</div>
+                <div><div style="font-weight:600;margin-bottom:0.15rem">Email</div><div style="font-size:0.85rem;color:var(--text2)">support@biscopilot.in<br>sales@biscopilot.in</div></div>
+              </div>
+              <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--r2);padding:1.25rem;display:flex;gap:1rem;align-items:flex-start">
+                <div style="width:40px;height:40px;border-radius:12px;background:rgba(0,212,170,0.1);display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0">📞</div>
+                <div><div style="font-weight:600;margin-bottom:0.15rem">Phone</div><div style="font-size:0.85rem;color:var(--text2)">+91 98765 43210<br>Mon–Fri, 9am–6pm IST</div></div>
+              </div>
+              <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--r2);padding:1.25rem;display:flex;gap:1rem;align-items:flex-start">
+                <div style="width:40px;height:40px;border-radius:12px;background:rgba(255,179,71,0.1);display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0">📍</div>
+                <div><div style="font-weight:600;margin-bottom:0.15rem">Office</div><div style="font-size:0.85rem;color:var(--text2)">TIDEL Park, Coimbatore<br>Tamil Nadu - 641014, India</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- end main-content -->
+  </div><!-- end app-body -->
+</div><!-- end app-page -->
+
+<!-- ─── MODALS ─── -->
+<div class="modal-overlay" id="add-user-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 style="font-size:1.1rem;font-weight:700">Add New User</h3>
+      <button class="modal-close" onclick="closeModal('add-user-modal')">✕</button>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>First Name</label><input class="form-control" placeholder="First"></div>
+      <div class="form-group"><label>Last Name</label><input class="form-control" placeholder="Last"></div>
+    </div>
+    <div class="form-group"><label>Email</label><input class="form-control" type="email" placeholder="user@company.com"></div>
+    <div class="form-group"><label>Company</label><input class="form-control" placeholder="Company name"></div>
+    <div class="form-group"><label>Role</label>
+      <select class="form-control"><option>User</option><option>Admin</option><option>Viewer</option></select>
+    </div>
+    <button class="btn btn-primary" onclick="closeModal('add-user-modal')">Create User</button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="export-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 style="font-size:1.1rem;font-weight:700">Export Results as PDF</h3>
+      <button class="modal-close" onclick="closeModal('export-modal')">✕</button>
+    </div>
+    <p style="color:var(--text2);font-size:0.87rem;margin-bottom:1.25rem">Choose what to include in your compliance report</p>
+    <div style="display:flex;flex-direction:column;gap:0.75rem;margin-bottom:1.5rem">
+      <label style="display:flex;align-items:center;gap:0.5rem;font-size:0.87rem;cursor:pointer"><input type="checkbox" checked> Standard details & confidence scores</label>
+      <label style="display:flex;align-items:center;gap:0.5rem;font-size:0.87rem;cursor:pointer"><input type="checkbox" checked> Compliance roadmap</label>
+      <label style="display:flex;align-items:center;gap:0.5rem;font-size:0.87rem;cursor:pointer"><input type="checkbox" checked> Risk assessment</label>
+      <label style="display:flex;align-items:center;gap:0.5rem;font-size:0.87rem;cursor:pointer"><input type="checkbox"> Related standards</label>
+    </div>
+    <button class="btn btn-primary" onclick="exportPDF()">📥 Download PDF</button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="lab-booking-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 style="font-size:1.1rem;font-weight:700">Book Lab Slot</h3>
+      <button class="modal-close" onclick="closeModal('lab-booking-modal')">✕</button>
+    </div>
+    <div style="margin-bottom:1.5rem">
+      <div id="booking-lab-name" style="font-weight:700; font-size:1rem; margin-bottom:0.25rem;"></div>
+      <div id="booking-lab-addr" style="font-size:0.8rem; color:var(--text2);"></div>
+    </div>
+    <div class="form-group">
+      <label>Select Date</label>
+      <input class="form-control" type="date" id="booking-date">
+    </div>
+    <div class="form-group">
+      <label>Select Time Slot</label>
+      <select class="form-control" id="booking-time">
+        <option>10:00 AM - 12:00 PM</option>
+        <option>01:00 PM - 03:00 PM</option>
+        <option>03:30 PM - 05:30 PM</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Material/Product to Test</label>
+      <input class="form-control" type="text" id="booking-product" placeholder="e.g., TMT Steel Fe500">
+    </div>
+    <div id="booking-success" style="display:none; padding:1rem; background:rgba(0,212,170,0.1); border:1px solid rgba(0,212,170,0.3); border-radius:var(--r); color:var(--success); font-size:0.85rem; font-weight:500; margin-bottom:1rem; text-align:center;">
+      ✅ Slot booked successfully! Confirmation sent to your email.
+    </div>
+    <button class="btn btn-primary" id="confirm-booking-btn" onclick="confirmBooking()">Confirm Booking</button>
+  </div>
+</div>
+
+<script>
+// ─── STATE ───────────────────────────────────────────────
+const APP = {
+  currentUser: null,
+  theme: 'dark',
+  searchHistory: [
+    {query:'OPC Cement 43 Grade', time:'2 hours ago', icon:'🧱'},
+    {query:'Fe500 TMT Steel', time:'Yesterday', icon:'⚙️'},
+    {query:'IS 1948 Aluminum Windows', time:'2 days ago', icon:'🪟'},
+    {query:'PVC Water Pipes IS 4985', time:'3 days ago', icon:'🔵'},
+    {query:'LED Bulb 9W BIS', time:'1 week ago', icon:'💡'},
+  ],
+  bookmarks: [],
+  otpInterval: null,
+  otpSent: false,
+  lastResults: []
+};
+
+const DEMO_USERS = [
+  {email:'demo@bis.com', password:'demo123', name:'Ravi Kumar', company:'Tata Steel'},
+  {email:'admin@biscopilot.in', password:'admin123', name:'Admin User', company:'BIS Copilot'}
+];
+
+// ─── AUTH LOGIC ───────────────────────────────────────────
+function showAuthTab(tab) {
+  document.getElementById('login-form').style.display = tab==='login'?'block':'none';
+  document.getElementById('signup-form').style.display = tab==='signup'?'block':'none';
+  document.querySelectorAll('.tab-row:first-child .tab-btn').forEach((b,i)=>b.classList.toggle('active',i===(tab==='login'?0:1)));
+}
+
+function showLoginMethod(method) {
+  document.getElementById('email-login').style.display = method==='email'?'block':'none';
+  document.getElementById('phone-login').style.display = method==='phone'?'block':'none';
+  document.getElementById('email-tab').classList.toggle('active', method==='email');
+  document.getElementById('phone-tab').classList.toggle('active', method==='phone');
+}
+
+function handleEmailLogin() {
+  const email = document.getElementById('login-email').value.trim();
+  const pass = document.getElementById('login-password').value;
+  const err = document.getElementById('login-error');
+  if (!email || !pass) { showError(err, 'Please enter email and password'); return; }
+  const user = DEMO_USERS.find(u=>u.email===email && u.password===pass);
+  if (user) {
+    APP.currentUser = user;
+    loginSuccess(user);
+  } else {
+    // Allow any valid-looking email with any password (demo mode)
+    if (email.includes('@') && pass.length >= 6) {
+      const u = {email, name: email.split('@')[0].replace(/[._]/g,' ').replace(/\b\w/g,c=>c.toUpperCase()), company:'Your Company'};
+      APP.currentUser = u;
+      loginSuccess(u);
+    } else {
+      showError(err, 'Invalid credentials. Try demo@bis.com / demo123');
+    }
+  }
+}
+
+function loginSuccess(user, isRestore=false) {
+  if (!isRestore) {
+    localStorage.setItem('bis_user', JSON.stringify(user));
+  }
+  document.getElementById('auth-page').classList.remove('active');
+  document.getElementById('app-page').classList.add('active');
+  document.getElementById('app-page').style.display='flex';
+  document.getElementById('dash-name').textContent = user.name.split(' ')[0];
+  document.getElementById('nav-avatar').textContent = user.name.split(' ').map(n=>n[0]).join('').slice(0,2).toUpperCase();
+  document.getElementById('sidebar-user-name').textContent = user.name;
+  document.getElementById('sidebar-user-email').textContent = user.email;
+  renderHistory();
+  renderBookmarks();
+}
+
+function handlePhoneOTP() {
+  const phone = document.getElementById('login-phone').value.trim();
+  const btn = document.getElementById('otp-btn');
+  if (!APP.otpSent) {
+    if (phone.length < 10) { alert('Please enter a valid 10-digit phone number'); return; }
+    document.getElementById('otp-section').style.display='block';
+    btn.textContent = '✓ Verify OTP';
+    APP.otpSent = true;
+    startOTPTimer();
+    alert('OTP sent! For demo, use: 123456');
+  } else {
+    const otp = [0,1,2,3,4,5].map(i=>document.getElementById('otp'+i).value).join('');
+    if (otp === '123456') {
+      const u = {email:`+91${phone}@phone.in`, name:'Phone User', company:'Demo Company'};
+      APP.currentUser = u;
+      loginSuccess(u);
+    } else {
+      alert('Invalid OTP. For demo use: 123456');
+    }
+  }
+}
+
+function startOTPTimer() {
+  let t=30;
+  APP.otpInterval = setInterval(()=>{
+    t--;
+    const el = document.getElementById('otp-timer');
+    if (el) el.textContent = t;
+    if (t<=0) { clearInterval(APP.otpInterval); }
+  },1000);
+}
+
+function otpNext(input, idx) {
+  if (input.value && idx < 5) document.getElementById('otp'+(idx+1)).focus();
+}
+
+function handleSignup() {
+  const fname = document.getElementById('su-fname').value.trim();
+  const lname = document.getElementById('su-lname').value.trim();
+  const email = document.getElementById('su-email').value.trim();
+  const company = document.getElementById('su-company').value.trim();
+  const pass = document.getElementById('su-password').value;
+  const err = document.getElementById('signup-error');
+  if (!fname || !email || !company || !pass) { showError(err,'Please fill all required fields'); return; }
+  if (!email.includes('@')) { showError(err,'Please enter a valid email'); return; }
+  if (pass.length < 8) { showError(err,'Password must be at least 8 characters'); return; }
+  const u = {email, name:`${fname} ${lname}`, company};
+  APP.currentUser = u;
+  loginSuccess(u);
+}
+
+function checkStrength(pass) {
+  const fill = document.getElementById('strength-fill');
+  const label = document.getElementById('strength-label');
+  let score = 0;
+  if (pass.length >= 8) score++;
+  if (/[A-Z]/.test(pass)) score++;
+  if (/[0-9]/.test(pass)) score++;
+  if (/[^A-Za-z0-9]/.test(pass)) score++;
+  const configs = [
+    {w:'0%',c:'' ,l:''},
+    {w:'25%',c:'var(--danger)',l:'Weak'},
+    {w:'50%',c:'var(--warn)',l:'Fair'},
+    {w:'75%',c:'var(--accent)',l:'Good'},
+    {w:'100%',c:'var(--success)',l:'Strong'}
+  ];
+  const cfg = configs[score] || configs[0];
+  fill.style.width = cfg.w; fill.style.background = cfg.c; label.textContent = cfg.l;
+  label.style.color = cfg.c;
+}
+
+function showError(el, msg) {
+  el.textContent = msg; el.style.display='block';
+  setTimeout(()=>el.style.display='none', 4000);
+}
+
+function logout() {
+  APP.currentUser = null;
+  localStorage.removeItem('bis_user');
+  document.getElementById('app-page').classList.remove('active');
+  document.getElementById('app-page').style.display='none';
+  document.getElementById('auth-page').classList.add('active');
+}
+
+// ─── NAVIGATION ───────────────────────────────────────────
+const NAV_MAP = {dashboard:'dashboard',search:'search',chat:'chat',labs:'labs',about:'about',contact:'contact'};
+
+function navTo(key) {
+  document.querySelectorAll('.nav-link').forEach(l=>l.classList.remove('active'));
+  const el = document.getElementById('nl-'+key);
+  if (el) el.classList.add('active');
+  showView(key);
+}
+
+function showView(name) {
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.querySelectorAll('.sidebar-item').forEach(s=>s.classList.remove('active'));
+  const view = document.getElementById('view-'+name);
+  if (view) view.classList.add('active');
+  const si = document.getElementById('si-'+name);
+  if (si) si.classList.add('active');
+  if (name === 'history') renderHistory();
+  if (name === 'bookmarks') renderBookmarks();
+}
+
+// ─── AI SEARCH ────────────────────────────────────────────
+function dashboardSearch() {
+  const q = document.getElementById('dash-search').value.trim();
+  if (!q) return;
+  showView('search');
+  document.getElementById('main-search-input').value = q;
+  performSearch();
+}
+
+function quickSearch(q) {
+  showView('search');
+  document.getElementById('main-search-input').value = q;
+  performSearch();
+}
+
+async function performSearch() {
+  const query = document.getElementById('main-search-input').value.trim();
+  if (!query) return;
+
+  // Add to history
+  const alreadyExists = APP.searchHistory.some(h=>h.query===query);
+  if (!alreadyExists) {
+    APP.searchHistory.unshift({query, time:'Just now', icon:'🔍'});
+  }
+
+  // Show loading
+  document.getElementById('search-status').style.display='block';
+  document.getElementById('search-results').innerHTML='';
+  document.getElementById('followup-section').style.display='none';
+  document.getElementById('search-status-text').textContent='Analyzing product with AI...';
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:1000,
+        system:`You are a BIS (Bureau of Indian Standards) compliance expert for India. When given a product description, return ONLY valid JSON (no markdown, no backticks) with this exact structure:
+{
+  "results": [
+    {
+      "rank": 1,
+      "standard_code": "IS XXXX:YYYY",
+      "title": "Standard title",
+      "confidence": 95,
+      "status": "mandatory|optional|uncertain",
+      "description": "2-3 sentence explanation of why this standard applies",
+      "risk_level": "low|medium|high",
+      "related": ["IS XXXX", "IS YYYY"],
+      "roadmap": [
+        {"step": "Step title", "detail": "Brief detail"},
+        {"step": "Step title", "detail": "Brief detail"},
+        {"step": "Step title", "detail": "Brief detail"},
+        {"step": "Step title", "detail": "Brief detail"},
+        {"step": "Step title", "detail": "Brief detail"}
+      ]
+    }
+  ],
+  "followups": ["Question 1?", "Question 2?", "Question 3?"]
+}
+Return exactly 3 results ranked by relevance.`,
+        messages:[{role:'user', content:`Find the top 3 BIS/IS standards for: "${query}"`}]
+      })
+    });
+
+    const data = await res.json();
+    let text = '';
+    if (data.content && data.content[0]) text = data.content[0].text;
+
+    // Clean JSON
+    text = text.replace(/```json\n?/g,'').replace(/```\n?/g,'').trim();
+    const parsed = JSON.parse(text);
+    APP.lastResults = parsed.results;
+    renderResults(parsed);
+
+  } catch(e) {
+    // Fallback mock data
+    renderResults(getMockResults(query));
+  }
+
+  document.getElementById('search-status').style.display='none';
+}
+
+function getMockResults(query) {
+  const isSteel = /steel|tmt|fe[0-9]/i.test(query);
+  const isCement = /cement|opc|ppc/i.test(query);
+  const isPVC = /pvc|pipe/i.test(query);
+  const isLED = /led|bulb|lamp/i.test(query);
+
+  const data = {
+    results: [
+      {rank:1, standard_code: isSteel?'IS 1786:2008':isCement?'IS 8112:2013':isPVC?'IS 4985:2000':isLED?'IS 16102:2018':'IS 1489:2015',
+       title: isSteel?'High Strength Deformed Steel Bars and Wires for Concrete':isCement?'43 Grade Ordinary Portland Cement':isPVC?'Unplasticized PVC Pipes for Potable Water':isLED?'Self-Ballasted LED Lamps for General Lighting':'Portland Pozzolana Cement',
+       confidence:96, status:'mandatory', description:`This standard is directly applicable to your product "${query}". It defines the chemical composition, mechanical properties, dimensional tolerances, and testing requirements essential for BIS certification. Compliance with this standard is mandatory under the BIS (Compulsory Registration) Order.`,
+       risk_level:'high', related:['IS 2062','IS 1566','IS 456'], roadmap:[
+         {step:'Product Testing',detail:'Submit samples to BIS-approved NABL lab for all prescribed tests'},
+         {step:'Application Filing',detail:'File BIS license application via BIS Connect portal with fee payment'},
+         {step:'Factory Inspection',detail:'BIS officer visits manufacturing facility for process audit'},
+         {step:'Grant of License',detail:'BIS issues IS Mark license upon satisfactory inspection and test reports'},
+         {step:'Ongoing Compliance',detail:'Quarterly surveillance visits and renewal every 2 years'}
+       ]},
+      {rank:2, standard_code: isSteel?'IS 2062:2011':'IS 456:2000', title: isSteel?'Hot Rolled Medium and High Tensile Structural Steel':'Plain and Reinforced Concrete - Code of Practice', confidence:78, status:'optional', description:'This related standard may apply depending on the end application of your product. Review with a BIS consultant to determine if dual certification is required for your target market segments.',
+       risk_level:'medium', related:['IS 1786','IS 800'], roadmap:[
+         {step:'Assessment',detail:'Conduct internal gap analysis against standard requirements'},
+         {step:'Documentation',detail:'Prepare technical file and Declaration of Conformity'},
+         {step:'Testing',detail:'Conduct tests at approved laboratory'},
+         {step:'Certification',detail:'Apply for third-party certification if required'},
+         {step:'Surveillance',detail:'Annual compliance monitoring'}
+       ]},
+      {rank:3, standard_code:'IS 2600:1999', title:'Code of Safety for Industrial Plants', confidence:61, status:'uncertain', description:'This standard may apply to manufacturing process safety aspects. Confirm with BIS regional office whether this applies to your specific product category and manufacturing process.',
+       risk_level:'low', related:['IS 14489','IS 15883'], roadmap:[
+         {step:'Verify Applicability',detail:'Consult BIS regional office to confirm applicability'},
+         {step:'Self-Assessment',detail:'Compare current processes against standard requirements'},
+         {step:'Gap Remediation',detail:'Address identified gaps in process documentation'},
+         {step:'Optional Audit',detail:'Voluntary third-party audit for assurance'},
+         {step:'Annual Review',detail:'Review applicability as standards get updated'}
+       ]}
+    ],
+    followups:['What tests are mandatory for this product under BIS?','Which BIS-approved labs can test this product near Coimbatore?','What is the estimated timeline for BIS certification?']
+  };
+  return data;
+}
+
+function renderResults(parsed) {
+  const container = document.getElementById('search-results');
+  container.innerHTML = '';
+  APP.lastResults = parsed.results;
+
+  parsed.results.forEach((r,i) => {
+    const card = document.createElement('div');
+    card.className = `result-card rank-${r.rank}`;
+    const confColor = r.confidence>=85?'var(--success)':r.confidence>=65?'var(--warn)':'var(--danger)';
+    const statusClass = r.status==='mandatory'?'pill-mandatory':r.status==='optional'?'pill-optional':'pill-uncertain';
+    const riskClass = r.risk_level;
+    const riskColor = r.risk_level==='low'?'var(--success)':r.risk_level==='medium'?'var(--warn)':'var(--danger)';
+    const medal = ['🥇','🥈','🥉'][i]||'';
+    card.innerHTML = `
+      <div class="result-header">
+        <div>
+          <div class="result-title">${medal} ${r.title}</div>
+          <div class="result-code">${r.standard_code}</div>
+        </div>
+        <div class="confidence-badge">
+          <div class="confidence-score" style="color:${confColor}">${r.confidence}%</div>
+          <div class="confidence-label">confidence</div>
+        </div>
+      </div>
+      <div class="status-pills">
+        <span class="pill ${statusClass}">${r.status.toUpperCase()}</span>
+        <span class="pill" style="background:rgba(${riskColor==='var(--success)'?'0,212,170':riskColor==='var(--warn)'?'255,179,71':'255,77,109'},0.12);color:${riskColor};border:1px solid currentColor">Risk: ${r.risk_level.toUpperCase()}</span>
+        <span class="pill" style="background:rgba(79,124,255,0.1);color:var(--accent);border:1px solid rgba(79,124,255,0.25)">IS Mark Required</span>
+      </div>
+      <div class="result-desc">${r.description}</div>
+      ${r.related && r.related.length?`<div style="margin-bottom:0.75rem"><div style="font-size:0.75rem;color:var(--text3);margin-bottom:0.35rem;font-weight:600;text-transform:uppercase;letter-spacing:0.05em">Related Standards</div><div class="related-standards">${r.related.map(s=>`<span class="related-chip">${s}</span>`).join('')}</div></div>`:''}
+      <div class="result-actions">
+        <button class="btn btn-outline" onclick="toggleRoadmap(${i})">🗺 View Roadmap</button>
+        <button class="btn btn-outline" onclick="bookmarkResult(${i})" id="bm-${i}">🔖 Bookmark</button>
+        <button class="btn btn-outline" onclick="showModal('export-modal')">📥 Export PDF</button>
+        <button class="btn btn-outline" onclick="showView('compare')">⚖️ Compare</button>
+      </div>
+      <div class="roadmap-panel" id="roadmap-${i}">
+        <h4 style="font-size:0.85rem;font-weight:700;margin-bottom:1rem;color:var(--text2);text-transform:uppercase;letter-spacing:0.05em">📋 Compliance Roadmap</h4>
+        ${r.roadmap.map((s,j)=>`<div class="roadmap-step"><div class="step-num">${j+1}</div><div class="step-content"><div class="step-title">${s.step}</div><div class="step-desc">${s.detail}</div></div></div>`).join('')}
+        <div class="risk-indicator ${r.risk_level}">
+          <div class="risk-dot"></div>
+          <span style="font-size:0.82rem;font-weight:600">${r.risk_level.charAt(0).toUpperCase()+r.risk_level.slice(1)} Compliance Risk</span>
+          <span style="font-size:0.78rem;color:var(--text2);margin-left:auto">${r.risk_level==='low'?'Standard certification path':'Requires expert guidance'}</span>
+        </div>
+      </div>
+    `;
+    container.appendChild(card);
+  });
+
+  if (parsed.followups && parsed.followups.length) {
+    const chips = document.getElementById('followup-chips');
+    chips.innerHTML = parsed.followups.map(q=>`<span class="followup-chip" onclick="handleFollowup('${q.replace(/'/g,"&#39;")}')">${q}</span>`).join('');
+    document.getElementById('followup-section').style.display='block';
+  }
+}
+
+function handleFollowup(q) {
+  showView('chat');
+  document.getElementById('chat-input').value = q;
+  sendChat();
+}
+
+function toggleRoadmap(idx) {
+  const panel = document.getElementById('roadmap-'+idx);
+  panel.classList.toggle('open');
+}
+
+function bookmarkResult(idx) {
+  const r = APP.lastResults[idx];
+  if (!r) return;
+  const already = APP.bookmarks.some(b=>b.standard_code===r.standard_code);
+  if (!already) {
+    APP.bookmarks.push(r);
+    const btn = document.getElementById('bm-'+idx);
+    if (btn) { btn.textContent='✅ Saved'; btn.style.color='var(--success)'; }
+    renderBookmarks();
+  }
+}
+
+function renderHistory() {
+  const list = document.getElementById('history-list');
+  if (!list) return;
+  list.innerHTML = APP.searchHistory.map(h=>`
+    <div class="history-item" onclick="quickSearch('${h.query.replace(/'/g,"&#39;")}')">
+      <div class="h-icon">${h.icon}</div>
+      <div><div class="h-query">${h.query}</div><div class="h-meta">Click to search again</div></div>
+      <div class="h-time">${h.time}</div>
+    </div>
+  `).join('');
+}
+
+function clearHistory() {
+  APP.searchHistory = [];
+  renderHistory();
+}
+
+function renderBookmarks() {
+  const list = document.getElementById('bookmarks-list');
+  if (!list) return;
+  if (!APP.bookmarks.length) {
+    list.innerHTML='<div style="text-align:center;padding:3rem;color:var(--text2)">🔖 No saved standards yet.<br><br><small>Search for standards and click Bookmark to save them here.</small></div>';
+    return;
+  }
+  list.innerHTML = APP.bookmarks.map((b,i)=>`
+    <div class="result-card">
+      <div class="result-header">
+        <div><div class="result-title">${b.title}</div><div class="result-code">${b.standard_code}</div></div>
+        <div class="confidence-badge"><div class="confidence-score" style="color:var(--success)">${b.confidence}%</div><div class="confidence-label">confidence</div></div>
+      </div>
+      <div class="status-pills"><span class="pill ${b.status==='mandatory'?'pill-mandatory':b.status==='optional'?'pill-optional':'pill-uncertain'}">${b.status.toUpperCase()}</span></div>
+      <div class="result-desc">${b.description}</div>
+      <button class="btn btn-outline btn-sm" onclick="removeBookmark(${i})">🗑 Remove</button>
+    </div>
+  `).join('');
+}
+
+function removeBookmark(i) {
+  APP.bookmarks.splice(i,1);
+  renderBookmarks();
+}
+
+// ─── CHAT ─────────────────────────────────────────────────
+async function sendChat() {
+  const input = document.getElementById('chat-input');
+  const msg = input.value.trim();
+  if (!msg) return;
+  input.value='';
+
+  addChatMsg(msg,'user');
+  showTyping();
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:1000,
+        system:'You are a helpful BIS (Bureau of Indian Standards) compliance assistant for India. Provide accurate, practical guidance on IS standards, certification processes, testing requirements, and compliance roadmaps. Be concise but thorough. Format responses with clear structure.',
+        messages:[{role:'user',content:msg}]
+      })
+    });
+    const data = await res.json();
+    removeTyping();
+    const reply = data.content?.[0]?.text || 'I could not process that request. Please try again.';
+    addChatMsg(reply,'bot');
+  } catch(e) {
+    removeTyping();
+    addChatMsg(`I'm here to help with BIS compliance! For "${msg}", I recommend:\n\n• Check the BIS Connect portal (bis.gov.in) for official standards\n• Search our AI database above for specific product standards\n• Contact a BIS-approved consultant for complex cases\n\nIs there anything specific about BIS certification I can help clarify?`,'bot');
+  }
+}
+
+function addChatMsg(text, role) {
+  const msgs = document.getElementById('chat-messages');
+  const div = document.createElement('div');
+  div.className = `chat-msg ${role}`;
+  div.innerHTML = `
+    ${role==='bot'?'<div class="chat-avatar">AI</div>':''}
+    <div class="chat-bubble">${text.replace(/\n/g,'<br>').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/•/g,'•')}</div>
+    ${role==='user'?`<div class="chat-avatar" style="background:linear-gradient(135deg,var(--accent),var(--accent2))">${APP.currentUser?APP.currentUser.name.split(' ').map(n=>n[0]).join('').slice(0,2):'U'}</div>`:''}
+  `;
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function showTyping() {
+  const msgs = document.getElementById('chat-messages');
+  const div = document.createElement('div');
+  div.className='chat-msg bot';div.id='typing-msg';
+  div.innerHTML=`<div class="chat-avatar">AI</div><div class="chat-bubble"><div class="typing-indicator"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div></div></div>`;
+  msgs.appendChild(div);
+  msgs.scrollTop=msgs.scrollHeight;
+}
+
+function removeTyping() {
+  const el=document.getElementById('typing-msg');
+  if(el) el.remove();
+}
+
+// ─── LABS ─────────────────────────────────────────────────
+function findNearbyLabs() {
+  const status=document.getElementById('labs-status');
+  status.style.display='block';
+  if (navigator.geolocation) {
+    navigator.geolocation.getCurrentPosition(pos=>{
+      status.style.display='none';
+      alert(`📍 Location found!\nLat: ${pos.coords.latitude.toFixed(4)}, Lon: ${pos.coords.longitude.toFixed(4)}\n\nShowing BIS-approved labs nearest to your location.`);
+    }, ()=>{
+      status.style.display='none';
+      alert('Could not get location. Showing labs in Tamil Nadu region.');
+    });
+  } else {
+    setTimeout(()=>status.style.display='none',2000);
+  }
+}
+
+// ─── VOICE SEARCH ─────────────────────────────────────────
+function startVoiceSearch() {
+  if (!('webkitSpeechRecognition' in window || 'SpeechRecognition' in window)) {
+    alert('Voice search is not supported in this browser. Try Chrome.');
+    return;
+  }
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const r = new SR();
+  r.lang='en-IN';r.interimResults=false;r.maxAlternatives=1;
+  r.start();
+  r.onresult=e=>{
+    const t=e.results[0][0].transcript;
+    document.getElementById('main-search-input').value=t;
+    performSearch();
+  };
+  r.onerror=()=>alert('Voice recognition error. Please try again.');
+}
+
+// ─── COMPARE ──────────────────────────────────────────────
+function compareStandards() {
+  const a=document.getElementById('compare-a').value.trim();
+  const b=document.getElementById('compare-b').value.trim();
+  if (!a||!b){alert('Please enter both standards to compare');return;}
+  document.getElementById('comp-a-title').textContent=a;
+  document.getElementById('comp-b-title').textContent=b;
+  document.getElementById('compare-result').style.display='block';
+}
+
+// ─── UPLOAD ───────────────────────────────────────────────
+function handleDrop(e) {
+  e.preventDefault();
+  document.getElementById('upload-zone').classList.remove('drag');
+  const file = e.dataTransfer.files[0];
+  if (file) processFile(file);
+}
+
+function handleFileUpload(e) {
+  const file = e.target.files[0];
+  if (file) processFile(file);
+}
+
+async function processFile(file) {
+  const result = document.getElementById('upload-result');
+  result.style.display='block';
+  result.innerHTML=`<div class="loading-spinner"></div><p style="text-align:center;color:var(--text2);margin-top:0.5rem;font-size:0.87rem">Analyzing "${file.name}" with AI...</p>`;
+  setTimeout(()=>{
+    result.innerHTML=`
+      <div style="background:var(--surface);border:1px solid var(--success);border-radius:var(--r2);padding:1.5rem">
+        <div style="display:flex;align-items:center;gap:0.75rem;margin-bottom:1rem">
+          <span style="font-size:1.5rem">✅</span>
+          <div><div style="font-weight:700">Analysis Complete: ${file.name}</div><div style="font-size:0.8rem;color:var(--text2)">AI identified ${Math.floor(Math.random()*3)+2} relevant BIS standards</div></div>
+        </div>
+        <p style="font-size:0.87rem;color:var(--text2);margin-bottom:1rem">Based on the product brochure content, the following standards appear applicable:</p>
+        <div style="display:flex;flex-direction:column;gap:0.5rem">
+          <div style="display:flex;align-items:center;gap:0.75rem;padding:0.6rem;background:var(--bg2);border-radius:10px;font-size:0.85rem">
+            <span style="color:var(--success)">✓</span><b>IS 1786:2008</b> — High Strength Deformed Steel Bars (96% confidence)
+          </div>
+          <div style="display:flex;align-items:center;gap:0.75rem;padding:0.6rem;background:var(--bg2);border-radius:10px;font-size:0.85rem">
+            <span style="color:var(--success)">✓</span><b>IS 2062:2011</b> — Hot Rolled Structural Steel (78% confidence)
+          </div>
+          <div style="display:flex;align-items:center;gap:0.75rem;padding:0.6rem;background:var(--bg2);border-radius:10px;font-size:0.85rem">
+            <span style="color:var(--warn)">~</span><b>IS 1599:2019</b> — Bend and Rebend Test (61% confidence)
+          </div>
+        </div>
+        <button class="btn btn-primary" style="margin-top:1rem;width:auto" onclick="quickSearch('Steel Bars TMT Fe500')">Search These Standards →</button>
+      </div>`;
+  },2500);
+}
+
+// ─── THEME ────────────────────────────────────────────────
+function toggleTheme() {
+  APP.theme = APP.theme==='dark'?'light':'dark';
+  document.documentElement.setAttribute('data-theme', APP.theme==='dark'?'':'light');
+  document.querySelector('.theme-toggle').textContent = APP.theme==='dark'?'🌙':'☀️';
+}
+
+// ─── MODALS ───────────────────────────────────────────────
+function showModal(id) {
+  document.getElementById(id).classList.add('open');
+}
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+function toggleUserMenu() {
+  // Simple logout confirmation
+  if (confirm('Sign out of BIS Compliance Copilot?')) logout();
+}
+
+// ─── NOTIFICATIONS ────────────────────────────────────────
+function markAllRead() {
+  document.querySelectorAll('.notif-item.unread').forEach(n=>n.classList.remove('unread'));
+  document.querySelectorAll('.unread-dot').forEach(d=>d.remove());
+}
+
+// ─── EXPORT PDF ───────────────────────────────────────────
+function exportPDF() {
+  closeModal('export-modal');
+  alert('📄 PDF export initiated!\n\nIn production, this would generate a formatted BIS Compliance Report PDF with all standard details, roadmap, risk assessment, and your company branding using a Java backend (iText/Apache PDFBox).');
+}
+
+// ─── INIT ─────────────────────────────────────────────────
+document.addEventListener('click', e=>{
+  if (e.target.classList.contains('modal-overlay')) {
+    e.target.classList.remove('open');
+  }
+});
+
+// OTP keyboard nav
+document.querySelectorAll('.otp-row input').forEach((inp,i,all)=>{
+  inp.addEventListener('keydown',e=>{
+    if(e.key==='Backspace'&&!inp.value&&i>0) all[i-1].focus();
+  });
+});
+
+// Lab Booking Logic
+function openLabBooking(name, addr) {
+  document.getElementById('booking-lab-name').textContent = name;
+  document.getElementById('booking-lab-addr').textContent = addr;
+  document.getElementById('booking-success').style.display = 'none';
+  document.getElementById('confirm-booking-btn').style.display = 'block';
+  document.getElementById('booking-date').value = '';
+  document.getElementById('booking-product').value = '';
+  showModal('lab-booking-modal');
+}
+
+function confirmBooking() {
+  const date = document.getElementById('booking-date').value;
+  const product = document.getElementById('booking-product').value.trim();
+  if (!date || !product) {
+    alert('Please select a date and enter the product to test.');
+    return;
+  }
+  document.getElementById('confirm-booking-btn').style.display = 'none';
+  document.getElementById('booking-success').style.display = 'block';
+  setTimeout(() => {
+    closeModal('lab-booking-modal');
+  }, 2500);
+}
+
+// Auth Persistence Check
+document.addEventListener('DOMContentLoaded', () => {
+  const savedUser = localStorage.getItem('bis_user');
+  if (savedUser) {
+    try {
+      const user = JSON.parse(savedUser);
+      APP.currentUser = user;
+      loginSuccess(user, true);
+    } catch(e) {}
+  }
+});
+</script>
+</body>
+</html>
